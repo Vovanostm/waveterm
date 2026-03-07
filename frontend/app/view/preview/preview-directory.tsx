@@ -198,7 +198,7 @@ function DirectoryTable({
                     if (newName !== fileName) {
                         const lastInstance = path.lastIndexOf(fileName);
                         newPath = path.substring(0, lastInstance) + newName;
-                        console.log(`replacing ${fileName} with ${newName}: ${path}`);
+                        log.debug("Replacing file name", { fileName, newName, path });
                         handleRename(model, path, newPath, isDir, setErrorMsg);
                     }
                     setEntryManagerProps(undefined);
@@ -629,7 +629,7 @@ function DirectoryPreview({ model }: DirectoryPreviewProps) {
         () =>
             unfilteredData?.filter((fileInfo) => {
                 if (fileInfo.name == null) {
-                    console.log("fileInfo.name is null", fileInfo);
+                    log.warn("fileInfo.name is null", { fileInfo });
                     return false;
                 }
                 if (!showHiddenFiles && fileInfo.name.startsWith(".") && fileInfo.name != "..") {
@@ -725,7 +725,7 @@ function DirectoryPreview({ model }: DirectoryPreviewProps) {
             try {
                 await RpcApi.FileCopyCommand(TabRpcClient, data, { timeout: data.opts.timeout });
             } catch (e) {
-                console.warn("Copy failed:", e);
+                log.error("Copy failed", e instanceof Error ? e : new Error(String(e)));
                 const copyError = `${e}`;
                 const allowRetry = copyError.includes(overwriteError) || copyError.includes(mergeError);
                 let errorMsg: ErrorMsg;
@@ -808,7 +808,7 @@ function DirectoryPreview({ model }: DirectoryPreviewProps) {
         setEntryManagerProps({
             entryManagerType: EntryManagerType.NewFile,
             onSave: (newName: string) => {
-                console.log(`newFile: ${newName}`);
+                log.debug("New file created", { newName });
                 fireAndForget(async () => {
                     await RpcApi.FileCreateCommand(
                         TabRpcClient,
@@ -829,7 +829,7 @@ function DirectoryPreview({ model }: DirectoryPreviewProps) {
         setEntryManagerProps({
             entryManagerType: EntryManagerType.NewDirectory,
             onSave: (newName: string) => {
-                console.log(`newDirectory: ${newName}`);
+                log.debug("New directory created", { newName });
                 fireAndForget(async () => {
                     await RpcApi.FileMkdirCommand(TabRpcClient, {
                         info: {

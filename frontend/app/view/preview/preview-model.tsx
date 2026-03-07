@@ -6,6 +6,9 @@ import type { TabModel } from "@/app/store/tab-model";
 import { ContextMenuModel } from "@/app/store/contextmenu";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:View:Preview:Model");
 import { getConnStatusAtom, getOverrideConfigAtom, getSettingsKeyAtom, globalStore, refocusNode } from "@/store/global";
 import * as services from "@/store/services";
 import * as WOS from "@/store/wos";
@@ -607,7 +610,7 @@ export class PreviewModel implements ViewModel {
             refocusNode(this.blockId);
         } catch (e) {
             globalStore.set(this.openFileError, e.message);
-            console.error("Error opening file", fileInfo.dir, e);
+            log.error("Error opening file", e instanceof Error ? e : new Error(String(e)), { dir: fileInfo.dir });
         }
     }
 
@@ -648,7 +651,7 @@ export class PreviewModel implements ViewModel {
         }
         const newFileContent = globalStore.get(this.newFileContent);
         if (newFileContent == null) {
-            console.log("not saving file, newFileContent is null");
+            log.debug("Not saving file, newFileContent is null");
             return;
         }
         try {
@@ -660,7 +663,7 @@ export class PreviewModel implements ViewModel {
             });
             globalStore.set(this.fileContent, newFileContent);
             globalStore.set(this.newFileContent, null);
-            console.log("saved file", filePath);
+            log.info("Saved file", { filePath });
         } catch (e) {
             const errorStatus: ErrorMsg = {
                 status: "Save Failed",
@@ -687,7 +690,7 @@ export class PreviewModel implements ViewModel {
             refocusNode(this.blockId);
         } catch (e) {
             globalStore.set(this.openFileError, e.message);
-            console.error("Error opening file", filePath, e);
+            log.error("Error opening file", e instanceof Error ? e : new Error(String(e)), { filePath });
         }
     }
 

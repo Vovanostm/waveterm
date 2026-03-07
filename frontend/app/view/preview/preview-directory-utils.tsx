@@ -4,8 +4,11 @@
 import { globalStore } from "@/app/store/global";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
 import { fireAndForget, isBlank } from "@/util/util";
 import { Column } from "@tanstack/react-table";
+
+const log = createLogger("WAVE:View:Preview:DirectoryUtils");
 import dayjs from "dayjs";
 import React from "react";
 import { type PreviewModel } from "./preview-model";
@@ -103,7 +106,7 @@ export function handleRename(
             });
         } catch (e) {
             const errorText = `${e}`;
-            console.warn(`Rename failed: ${errorText}`);
+            log.warn("Rename failed", { error: errorText });
             const errorMsg: ErrorMsg = {
                 status: "Rename Failed",
                 text: `${e}`,
@@ -129,7 +132,7 @@ export function handleFileDelete(
             });
         } catch (e) {
             const errorText = `${e}`;
-            console.warn(`Delete failed: ${errorText}`);
+            log.warn("Delete failed", { error: errorText });
             let errorMsg: ErrorMsg;
             if (errorText.includes(recursiveError) && !recursive) {
                 errorMsg = {

@@ -16,6 +16,9 @@ import { ErrorOverlay } from "./preview-error-overlay";
 import { MarkdownPreview } from "./preview-markdown";
 import type { PreviewModel } from "./preview-model";
 import { StreamingPreview } from "./preview-streaming";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:View:Preview");
 
 export type SpecializedViewProps = {
     model: PreviewModel;
@@ -110,7 +113,7 @@ function PreviewView({
     const fileInfo = useAtomValue(model.statFile);
 
     useEffect(() => {
-        console.log("fileInfo or connection changed", fileInfo, connection);
+        log.debug("FileInfo or connection changed", { fileInfo, connection });
         if (!fileInfo) {
             return;
         }
