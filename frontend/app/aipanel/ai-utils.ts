@@ -596,3 +596,9 @@ export function getModeDisplayName(config: AIModeConfigType): string {
 
     return `${model || "unknown"} (${provider || "custom"})`;
 }
+
+export function hasEmojiInString(str: string): boolean {
+    if (!str) return false;
+    const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
+    return emojiRegex.test(str);
+}

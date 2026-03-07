@@ -8,7 +8,7 @@ import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { cn, fireAndForget, makeIconClass } from "@/util/util";
 import { useAtomValue } from "jotai";
 import { memo, useRef, useState } from "react";
-import { getFilteredAIModeConfigs, getModeDisplayName } from "./ai-utils";
+import { getFilteredAIModeConfigs, getModeDisplayName, hasEmojiInString } from "./ai-utils";
 import { WaveAIModel } from "./waveai-model";
 
 interface AIModeMenuItemProps {
@@ -34,7 +34,9 @@ const AIModeMenuItem = memo(({ config, isSelected, isDisabled, isPremiumDisabled
             )}
         >
             <div className="flex items-center gap-2 w-full">
-                <i className={makeIconClass(config["display:icon"] || "sparkles", false)}></i>
+                {!hasEmojiInString(config["display:name"]) && (
+                    <i className={makeIconClass(config["display:icon"] || "sparkles", false)}></i>
+                )}
                 <span className={cn("text-sm", isSelected && "font-bold")}>
                     {getModeDisplayName(config)}
                     {isPremiumDisabled && " (premium)"}
@@ -220,7 +222,9 @@ export const AIModeDropdown = memo(({ compatibilityMode = false }: AIModeDropdow
                 )}
                 title={`AI Mode: ${displayName}`}
             >
-                <i className={cn(makeIconClass(displayIcon, false), "text-[10px]")}></i>
+                {!hasEmojiInString(displayName) && (
+                    <i className={cn(makeIconClass(displayIcon, false), "text-[10px]")}></i>
+                )}
                 <span className={`text-[11px]`}>{displayName}</span>
                 <i className="fa fa-chevron-down text-[8px]"></i>
             </button>
