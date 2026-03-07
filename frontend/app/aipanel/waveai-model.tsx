@@ -411,6 +411,15 @@ export class WaveAIModel {
         if (!this.isValidMode(mode)) {
             this.setAIModeToDefault();
         } else {
+            const config = globalStore.get(this.aiModeConfigs)?.[mode];
+            console.log("[WaveAI] 🎯 Model selected:", {
+                mode,
+                displayName: config?.["display:name"],
+                model: config?.["ai:model"],
+                provider: config?.["ai:provider"],
+                endpoint: config?.["ai:endpoint"],
+            });
+
             globalStore.set(this.currentAIMode, mode);
             RpcApi.SetRTInfoCommand(TabRpcClient, {
                 oref: this.orefContext,

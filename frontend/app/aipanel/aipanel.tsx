@@ -270,11 +270,25 @@ const AIPanelComponentInner = memo(() => {
             api: model.getUseChatEndpointUrl(),
             prepareSendMessagesRequest: (opts) => {
                 const msg = model.getAndClearMessage();
+                const aimode = globalStore.get(model.currentAIMode);
+                const widgetaccess = globalStore.get(model.widgetAccessAtom);
+                const config = globalStore.get(model.aiModeConfigs)?.[aimode];
+
+                console.log("[WaveAI] 🚀 Sending message to LLM:", {
+                    aimode,
+                    displayName: config?.["display:name"],
+                    model: config?.["ai:model"],
+                    endpoint: config?.["ai:endpoint"],
+                    widgetaccess,
+                    chatid: globalStore.get(model.chatId),
+                    messageId: msg?.messageid,
+                });
+
                 const body: any = {
                     msg,
                     chatid: globalStore.get(model.chatId),
-                    widgetaccess: globalStore.get(model.widgetAccessAtom),
-                    aimode: globalStore.get(model.currentAIMode),
+                    widgetaccess,
+                    aimode,
                 };
                 if (isBuilderWindow()) {
                     body.builderid = globalStore.get(atoms.builderId);
