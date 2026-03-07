@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import * as util from "./util";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Util:KeyUtil");
 
 const KeyTypeCodeRegex = /c{(.*)}/;
 const KeyTypeKey = "key";
@@ -66,7 +69,7 @@ function parseKey(key: string): { key: string; type: string } {
         let code = regexMatch[1];
         return { key: code, type: KeyTypeCode };
     } else if (regexMatch != null) {
-        console.log("error: regexMatch is not null yet there is no captured group: ", regexMatch, key);
+        log.error("regexMatch is not null yet there is no captured group", undefined, { regexMatch, key });
     }
     return { key: key, type: KeyTypeKey };
 }

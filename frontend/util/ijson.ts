@@ -4,6 +4,10 @@
 // ijson values are regular JSON values: string, number, boolean, null, object, array
 // path is an array of strings and numbers
 
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Util:IJSon");
+
 type PathType = (string | number)[];
 
 const simplePathStrRe = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
@@ -127,7 +131,7 @@ function isEmpty(obj: any): boolean {
 }
 
 function removeFromArr(arr: any[], idx: number): any[] {
-    console.log("removefromarray", arr, idx);
+    log.debug("removefromarray", { arr, idx });
     if (idx >= arr.length) {
         return arr;
     }

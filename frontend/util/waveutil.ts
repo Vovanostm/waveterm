@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0s
 
 import { getWebServerEndpoint } from "@/util/endpoints";
+import { createLogger } from "@/util/logger-factory";
 import { boundNumber, isBlank } from "@/util/util";
 import { generate as generateCSS, parse as parseCSS, walk as walkCSS } from "css-tree";
+
+const log = createLogger("WAVE:Util:WaveUtil");
 
 function encodeFileURL(file: string) {
     const webEndpoint = getWebServerEndpoint();
@@ -41,7 +44,7 @@ export function processBackgroundUrls(cssText: string): string {
             if (originalUrl.startsWith("file://")) {
                 const path = originalUrl.slice(7);
                 if (!path.startsWith("/")) {
-                    console.log(`Invalid background, contains a non-absolute file URL: ${originalUrl}`);
+                    log.warn("Invalid background, contains a non-absolute file URL", { originalUrl });
                     hasUnsafeUrl = true;
                     return;
                 }
@@ -56,7 +59,7 @@ export function processBackgroundUrls(cssText: string): string {
                 return;
             }
             hasUnsafeUrl = true;
-            console.log(`Invalid background, contains an unsafe URL scheme: ${originalUrl}`);
+            log.warn("Invalid background, contains an unsafe URL scheme", { originalUrl });
         },
     });
     if (hasUnsafeUrl) {
@@ -84,7 +87,7 @@ export function computeBgStyleFromMeta(meta: MetaType, defaultOpacity: number = 
         }
         return rtn;
     } catch (e) {
-        console.error("error processing background", e);
+        log.error("Error processing background", e instanceof Error ? e : new Error(String(e)));
         return null;
     }
 }

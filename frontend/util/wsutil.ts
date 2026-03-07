@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { WebSocket as NodeWebSocketType } from "ws";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Util:WSUtil");
 
 let NodeWebSocket: typeof NodeWebSocketType = null;
 
@@ -10,7 +13,7 @@ if (typeof window === "undefined") {
     import("ws")
         .then((ws) => (NodeWebSocket = ws.default))
         .catch((e) => {
-            console.log("Error importing 'ws':", e);
+            log.debug("Error importing 'ws'", { error: String(e) });
         });
 }
 
