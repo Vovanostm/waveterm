@@ -38,3 +38,6 @@ test-results.xml
 docsite/
 
 .kilo-format-temp-*
+
+# Test data (ephemeral)
+test-data-*/
