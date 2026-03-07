@@ -6,6 +6,9 @@ import { globalStore } from "@/app/store/jotaiStore";
 import * as WOS from "@/app/store/wos";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Workspace:LayoutModel");
 import { getLayoutModelForStaticTab } from "@/layout/lib/layoutModelHooks";
 import { atoms, getApi, getOrefMetaKeyAtom, recordTEvent, refocusNode } from "@/store/global";
 import debug from "debug";
@@ -56,7 +59,7 @@ class WorkspaceLayoutModel {
                     meta: { "waveai:panelwidth": width },
                 });
             } catch (e) {
-                console.warn("Failed to persist panel width:", e);
+                log.warn("Failed to persist panel width", { error: String(e) });
             }
         }, 300);
     }
@@ -84,7 +87,7 @@ class WorkspaceLayoutModel {
                 this.aiPanelWidth = savedWidth;
             }
         } catch (e) {
-            console.warn("Failed to initialize from tab meta:", e);
+            log.warn("Failed to initialize from tab meta", { error: String(e) });
         }
     }
 

@@ -21,11 +21,11 @@ import {
 } from "react-resizable-panels";
 
 const WorkspaceElem = memo(() => {
-    console.log("[WORKSPACE] 🏢 Workspace component rendering");
+    log.debug("Workspace component rendering");
     const workspaceLayoutModel = WorkspaceLayoutModel.getInstance();
     const tabId = useAtomValue(atoms.staticTabId);
     const ws = useAtomValue(atoms.workspace);
-    console.log("[WORKSPACE] 📁 Workspace data loaded:", ws?.name || "unknown", "tab:", tabId);
+    log.debug("Workspace data loaded", { workspaceName: ws?.name || "unknown", tabId });
     const initialAiPanelPercentage = workspaceLayoutModel.getAIPanelPercentage(window.innerWidth);
     const panelGroupRef = useRef<ImperativePanelGroupHandle>(null);
     const aiPanelRef = useRef<ImperativePanelHandle>(null);
@@ -33,7 +33,7 @@ const WorkspaceElem = memo(() => {
     const aiPanelWrapperRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        console.log("[WORKSPACE] ⚡ Workspace mounted, registering panel refs");
+        log.debug("Workspace mounted, registering panel refs");
         if (aiPanelRef.current && panelGroupRef.current && panelContainerRef.current && aiPanelWrapperRef.current) {
             workspaceLayoutModel.registerRefs(
                 aiPanelRef.current,
@@ -41,14 +41,14 @@ const WorkspaceElem = memo(() => {
                 panelContainerRef.current,
                 aiPanelWrapperRef.current
             );
-            console.log("[WORKSPACE] ✅ Panel refs registered");
+            log.debug("Panel refs registered");
         }
     }, []);
 
     useEffect(() => {
         const isVisible = workspaceLayoutModel.getAIPanelVisible();
         getApi().setWaveAIOpen(isVisible);
-        console.log("[WORKSPACE] ✅ AI panel visibility set:", isVisible);
+        log.debug("AI panel visibility set", { isVisible });
     }, []);
 
     useEffect(() => {

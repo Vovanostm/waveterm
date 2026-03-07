@@ -128,7 +128,7 @@ const AppsFloatingWindow = memo(
                         });
                     setApps(localApps);
                 } catch (error) {
-                    console.error("Failed to fetch apps:", error);
+                    log.error("Failed to fetch apps", error instanceof Error ? error : new Error(String(error)));
                     setApps([]);
                 } finally {
                     setLoading(false);

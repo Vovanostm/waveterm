@@ -19,6 +19,9 @@ import { Tab } from "./tab";
 import "./tabbar.scss";
 import { UpdateStatusBanner } from "./updatebanner";
 import { WorkspaceSwitcher } from "./workspaceswitcher";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Tab:TabBar");
 
 const TabDefaultWidth = 130;
 const TabMinWidth = 100;
