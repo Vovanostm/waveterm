@@ -304,7 +304,7 @@ function keyboardEventToASCII(event: WaveKeyboardEvent): string {
         if (event.key.length == 1) {
             return event.key;
         } else {
-            console.log("not sending keyboard event", event.key, event);
+            log.debug("Not sending keyboard event", { key: event.key, event });
         }
     }
     // if meta or alt is set, there is no ASCII representation

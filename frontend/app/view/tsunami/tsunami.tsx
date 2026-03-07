@@ -82,7 +82,7 @@ class TsunamiViewModel extends WebViewModel {
     }
 
     updateShellProcStatus(fullStatus: BlockControllerRuntimeStatus) {
-        console.log("tsunami-status", fullStatus);
+        log.debug("tsunami-status", { fullStatus });
         if (fullStatus == null) {
             return;
         }
@@ -140,7 +140,7 @@ class TsunamiViewModel extends WebViewModel {
                 forcerestart: false,
             });
         } catch (e) {
-            console.log("error restarting controller", e);
+            log.error("Error restarting controller", e instanceof Error ? e : new Error(String(e)));
         }
     }
 
@@ -167,7 +167,7 @@ class TsunamiViewModel extends WebViewModel {
 
             getApi().openBuilder(draftAppId);
         } catch (err) {
-            console.error("Failed to create draft from local app:", err);
+            log.error("Failed to create draft from local app", err instanceof Error ? err : new Error(String(err)));
         }
     }
 

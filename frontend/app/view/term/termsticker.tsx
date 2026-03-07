@@ -82,7 +82,7 @@ function TermSticker({ sticker, config }: { sticker: StickerType; config: Sticke
     if (sticker.pointerevents && (sticker.clickcmd || sticker.clickblockdef)) {
         style.cursor = "pointer";
         clickHandler = () => {
-            console.log("clickHandler", sticker.clickcmd, sticker.clickblockdef);
+            log.debug("clickHandler", { clickcmd: sticker.clickcmd, clickblockdef: sticker.clickblockdef });
             if (sticker.clickcmd) {
                 const b64data = stringToBase64(sticker.clickcmd);
                 RpcApi.ControllerInputCommand(TabRpcClient, { blockid: config.blockId, inputdata64: b64data });

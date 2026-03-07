@@ -132,7 +132,7 @@ export class LauncherViewModel implements ViewModel {
         try {
             await replaceBlock(this.blockId, widget.blockdef, true);
         } catch (error) {
-            console.error("Error replacing block:", error);
+            log.error("Error replacing block", error instanceof Error ? error : new Error(String(error)));
         }
     }
 }

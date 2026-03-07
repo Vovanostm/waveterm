@@ -28,7 +28,7 @@ export class TermWshClient extends WshClient {
         if (isBlank(source)) {
             throw new Error("source cannot be blank");
         }
-        console.log("vdom-create", source, data);
+        log.debug("vdom-create", { source, data });
         const tabId = globalStore.get(atoms.staticTabId);
         if (data.target?.newblock) {
             const oref = await RpcApi.CreateBlockCommand(this, {
@@ -45,7 +45,7 @@ export class TermWshClient extends WshClient {
             return oref;
         } else if (data.target?.toolbar?.toolbar) {
             const oldVDomBlockId = globalStore.get(this.model.vdomToolbarBlockId);
-            console.log("vdom:toolbar", data.target.toolbar);
+            log.debug("vdom:toolbar", { toolbar: data.target.toolbar });
             globalStore.set(this.model.vdomToolbarTarget, data.target.toolbar);
             const oref = await RpcApi.CreateSubBlockCommand(this, {
                 parentblockid: this.blockId,

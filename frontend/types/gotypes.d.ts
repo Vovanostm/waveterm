@@ -768,10 +768,6 @@ declare global {
         "term:*"?: boolean;
         "term:fontsize"?: number;
         "term:fontfamily"?: string;
-        "term:lineheight"?: number;
-        "term:letterspacing"?: number;
-        "term:fontligatures"?: boolean;
-        "term:minimumcontrast"?: number;
         "term:theme"?: string;
         "term:durable"?: boolean;
         "cmd:env"?: {[key: string]: string};
@@ -1109,10 +1105,6 @@ declare global {
         "term:*"?: boolean;
         "term:fontsize"?: number;
         "term:fontfamily"?: string;
-        "term:lineheight"?: number;
-        "term:letterspacing"?: number;
-        "term:fontligatures"?: boolean;
-        "term:minimumcontrast"?: number;
         "term:mode"?: string;
         "term:theme"?: string;
         "term:localshellpath"?: string;
@@ -1308,10 +1300,6 @@ declare global {
         "term:*"?: boolean;
         "term:fontsize"?: number;
         "term:fontfamily"?: string;
-        "term:lineheight"?: number;
-        "term:letterspacing"?: number;
-        "term:fontligatures"?: boolean;
-        "term:minimumcontrast"?: number;
         "term:theme"?: string;
         "term:disablewebgl"?: boolean;
         "term:localshellpath"?: string;

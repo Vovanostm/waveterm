@@ -147,12 +147,12 @@ export function findParent(node: LayoutNode, id: string): LayoutNode | undefined
  */
 export function validateNode(node: LayoutNode): boolean {
     if (!node.children == !node.data) {
-        console.error("Either children or data must be defined for node, not both");
+        log.error("Either children or data must be defined for node, not both");
         return false;
     }
 
     if (node.children?.length === 0) {
-        console.error("Node cannot define an empty array of children");
+        log.error("Node cannot define an empty array of children");
         return false;
     }
     return true;

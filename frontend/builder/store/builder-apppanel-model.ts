@@ -213,7 +213,7 @@ export class BuilderAppPanelModel {
                 builderid: builderId,
             });
         } catch (err) {
-            console.error("Failed to start builder:", err);
+            log.error("Failed to start builder", err instanceof Error ? err : new Error(String(err)));
             globalStore.set(this.errorAtom, `Failed to start builder: ${err.message || "Unknown error"}`);
         }
     }
@@ -236,7 +236,7 @@ export class BuilderAppPanelModel {
             await new Promise((resolve) => setTimeout(resolve, 100));
             getApi().doRefresh();
         } catch (err) {
-            console.error("Failed to switch builder app:", err);
+            log.error("Failed to switch builder app", err instanceof Error ? err : new Error(String(err)));
             globalStore.set(this.errorAtom, `Failed to switch builder app: ${err.message || "Unknown error"}`);
         }
     }
@@ -267,7 +267,7 @@ export class BuilderAppPanelModel {
                 }
             }
         } catch (err) {
-            console.error("Failed to load app.go:", err);
+            log.error("Failed to load app.go", err instanceof Error ? err : new Error(String(err)));
             globalStore.set(this.errorAtom, `Failed to load app.go: ${err.message || "Unknown error"}`);
         } finally {
             globalStore.set(this.isLoadingAtom, false);
@@ -288,7 +288,7 @@ export class BuilderAppPanelModel {
             globalStore.set(this.errorAtom, "");
             this.debouncedRestart();
         } catch (err) {
-            console.error("Failed to save app.go:", err);
+            log.error("Failed to save app.go", err instanceof Error ? err : new Error(String(err)));
             globalStore.set(this.errorAtom, `Failed to save app.go: ${err.message || "Unknown error"}`);
         }
     }
