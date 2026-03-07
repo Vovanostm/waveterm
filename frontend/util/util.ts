@@ -506,6 +506,46 @@ function sortByDisplayOrder<T extends { "display:order"?: number; "display:name"
     return (a["display:name"] || "").localeCompare(b["display:name"] || "");
 }
 
+async function retryWithBackoff<T>(
+    operation: () => Promise<T>,
+    options: {
+        maxAttempts?: number;
+        initialDelay?: number;
+        maxDelay?: number;
+        backoffFactor?: number;
+        onRetry?: (attempt: number, error: any) => void;
+    } = {}
+): Promise<T> {
+    const {
+        maxAttempts = 5,
+        initialDelay = 500,
+        maxDelay = 5000,
+        backoffFactor = 2,
+        onRetry,
+    } = options;
+
+    let lastError: any;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            const result = await operation();
+            return result;
+        } catch (error) {
+            lastError = error;
+            if (attempt < maxAttempts) {
+                const delay = Math.min(
+                    initialDelay * Math.pow(backoffFactor, attempt - 1),
+                    maxDelay
+                );
+                onRetry?.(attempt, error);
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+        }
+    }
+
+    throw lastError;
+}
+
 export {
     arrayToBase64,
     atomWithDebounce,
@@ -536,6 +576,7 @@ export {
     mergeMeta,
     NullAtom,
     parseDataUrl,
+    retryWithBackoff,
     sleep,
     sortByDisplayOrder,
     stringToBase64,
