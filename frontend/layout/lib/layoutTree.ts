@@ -385,7 +385,7 @@ export function resizeNode(layoutState: LayoutTreeState, action: LayoutTreeResiz
     }
     for (const resize of action.resizeOperations) {
         if (!resize.nodeId || resize.size < 0 || resize.size > 100) {
-            console.error("invalid resizeNode operation. nodeId must be defined and size must be between 0 and 100");
+            log.error("invalid resizeNode operation. nodeId must be defined and size must be between 0 and 100");
             return;
         }
         const node = findNode(layoutState.rootNode, resize.nodeId);
@@ -395,7 +395,7 @@ export function resizeNode(layoutState: LayoutTreeState, action: LayoutTreeResiz
 
 export function focusNode(layoutState: LayoutTreeState, action: LayoutTreeFocusNodeAction) {
     if (!action.nodeId) {
-        console.error("invalid focusNode operation, nodeId must be defined.");
+        log.error("invalid focusNode operation, nodeId must be defined.");
         return;
     }
 
@@ -404,11 +404,11 @@ export function focusNode(layoutState: LayoutTreeState, action: LayoutTreeFocusN
 
 export function magnifyNodeToggle(layoutState: LayoutTreeState, action: LayoutTreeMagnifyNodeToggleAction) {
     if (!action.nodeId) {
-        console.error("invalid magnifyNodeToggle operation. nodeId must be defined.");
+        log.error("invalid magnifyNodeToggle operation. nodeId must be defined.");
         return;
     }
     if (layoutState.rootNode.id === action.nodeId) {
-        console.warn(`cannot toggle magnification of node ${action.nodeId} because it is the root node.`);
+        log.warn("cannot toggle magnification of node because it is the root node", { nodeId: action.nodeId });
         return;
     }
     if (layoutState.magnifiedNodeId === action.nodeId) {
@@ -434,12 +434,12 @@ export function replaceNode(layoutState: LayoutTreeState, action: LayoutTreeRepl
     } else {
         const parent = findParent(layoutState.rootNode, targetNodeId);
         if (!parent) {
-            console.error("replaceNode: Parent not found for", targetNodeId);
+            log.error("replaceNode: Parent not found for", undefined, { targetNodeId });
             return;
         }
         const index = parent.children.findIndex((child) => child.id === targetNodeId);
         if (index === -1) {
-            console.error("replaceNode: Target node not found in parent's children", targetNodeId);
+            log.error("replaceNode: Target node not found in parent's children", undefined, { targetNodeId });
             return;
         }
         // Preserve the old node's size.
@@ -458,7 +458,7 @@ export function splitHorizontal(layoutState: LayoutTreeState, action: LayoutTree
     const { targetNodeId, newNode, position } = action;
     const targetNode = findNode(layoutState.rootNode, targetNodeId);
     if (!targetNode) {
-        console.error("splitHorizontal: Target node not found", targetNodeId);
+        log.error("splitHorizontal: Target node not found", undefined, { targetNodeId });
         return;
     }
 
@@ -466,7 +466,7 @@ export function splitHorizontal(layoutState: LayoutTreeState, action: LayoutTree
     if (parent && parent.flexDirection === FlexDirection.Row) {
         const index = parent.children.findIndex((child) => child.id === targetNodeId);
         if (index === -1) {
-            console.error("splitHorizontal: Target node not found in parent's children", targetNodeId);
+            log.error("splitHorizontal: Target node not found in parent's children", undefined, { targetNodeId });
             return;
         }
         const insertIndex = position === "before" ? index : index + 1;
@@ -482,7 +482,7 @@ export function splitHorizontal(layoutState: LayoutTreeState, action: LayoutTree
         if (parent) {
             const index = parent.children.findIndex((child) => child.id === targetNodeId);
             if (index === -1) {
-                console.error("splitHorizontal (wrap): Target node not found in parent's children", targetNodeId);
+                log.error("splitHorizontal (wrap): Target node not found in parent's children", undefined, { targetNodeId });
                 return;
             }
             parent.children[index] = groupNode;
@@ -501,7 +501,7 @@ export function splitVertical(layoutState: LayoutTreeState, action: LayoutTreeSp
     const { targetNodeId, newNode, position } = action;
     const targetNode = findNode(layoutState.rootNode, targetNodeId);
     if (!targetNode) {
-        console.error("splitVertical: Target node not found", targetNodeId);
+        log.error("splitVertical: Target node not found", undefined, { targetNodeId });
         return;
     }
 
@@ -509,7 +509,7 @@ export function splitVertical(layoutState: LayoutTreeState, action: LayoutTreeSp
     if (parent && parent.flexDirection === FlexDirection.Column) {
         const index = parent.children.findIndex((child) => child.id === targetNodeId);
         if (index === -1) {
-            console.error("splitVertical: Target node not found in parent's children", targetNodeId);
+            log.error("splitVertical: Target node not found in parent's children", undefined, { targetNodeId });
             return;
         }
         const insertIndex = position === "before" ? index : index + 1;
@@ -523,7 +523,7 @@ export function splitVertical(layoutState: LayoutTreeState, action: LayoutTreeSp
         if (parent) {
             const index = parent.children.findIndex((child) => child.id === targetNodeId);
             if (index === -1) {
-                console.error("splitVertical (wrap): Target node not found in parent's children", targetNodeId);
+                log.error("splitVertical (wrap): Target node not found in parent's children", undefined, { targetNodeId });
                 return;
             }
             parent.children[index] = groupNode;
