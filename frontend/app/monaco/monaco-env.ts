@@ -76,7 +76,7 @@ export function loadMonaco() {
     monaco.json.jsonDefaults.setDiagnosticsOptions({
         validate: true,
         allowComments: false,
-        enableSchemaRequest: true,
+        enableSchemaRequest: false,
         schemas: MonacoSchemas,
     });
 }
