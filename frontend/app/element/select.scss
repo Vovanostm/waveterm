@@ -1,0 +1,119 @@
+// Copyright 2026, Command Line Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+.select {
+    position: relative;
+    width: 100%;
+
+    &__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 4px 7px;
+        background: var(--form-element-bg-color);
+        color: var(--form-element-text-color);
+        border: 2px solid var(--form-element-border-color);
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.15s ease;
+
+        &:hover:not(&--disabled) {
+            border-color: var(--form-element-primary-color);
+        }
+
+        &:focus-visible {
+            border-color: var(--form-element-primary-color);
+        }
+
+        &--open {
+            border-color: var(--form-element-primary-color);
+        }
+
+        &--disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        &-text {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            text-align: left;
+        }
+
+        &-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        &-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            transition: transform 0.2s ease;
+            font-size: 10px;
+            opacity: 0.7;
+
+            &--open {
+                transform: rotate(180deg);
+            }
+        }
+    }
+
+    &__content {
+        background: var(--form-element-bg-color);
+        border: 2px solid var(--form-element-primary-color);
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        padding: 4px 0;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 1000;
+    }
+
+    &__option {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--form-element-text-color);
+        transition: background-color 0.1s ease;
+
+        &:hover:not(&--disabled) {
+            background: var(--highlight-bg-color);
+        }
+
+        &--focused:not(&--disabled) {
+            background: var(--highlight-bg-color);
+        }
+
+        &--selected {
+            background: var(--accent-color);
+            color: var(--main-text-color);
+            font-weight: 500;
+        }
+
+        &--disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        &-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        &-label {
+            flex: 1;
+        }
+    }
+}

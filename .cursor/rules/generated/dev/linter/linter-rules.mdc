@@ -1,0 +1,95 @@
+---
+description: Linter rules. Codestyle
+globs:
+alwaysApply: true
+---
+
+This document contains linter rules and formatting standards.
+
+### 1. File ending (LINTER_ID_TRAILING_EOL)
+
+**Rule**: Files must end with a newline character (LF)
+**Error**: `LINTER_ID_TRAILING_EOL: File should have EOL in the end`
+**Solution**: Add an empty line at the end of the file
+
+```bash
+# Add an empty line to the end of the file
+echo "" >> filename.md
+
+# Or use sed
+sed -i '' '$a\' filename.md
+```
+
+### 2. No trailing spaces (LINTER_ID_SPACE_BEFORE_EOL)
+
+**Rule**: Whitespace characters before the end of line or file are prohibited
+**Error**: `LINTER_ID_SPACE_BEFORE_EOL: File contains space characters before EOL or EOF`
+**Solution**: Remove all spaces at the end of lines
+
+```bash
+# Remove spaces at the end of all lines
+sed -i '' 's/[[:space:]]*$//' filename.md
+
+# Or use tr to remove only spaces
+sed -i '' 's/ *$//' filename.md
+```
+
+## 📝 Formatting Standards
+
+### File Structure
+
+| Element | Requirement |
+|---|---|
+| **Encoding** | UTF-8 |
+| **Line endings** | LF (Unix style) |
+| **File ending** | Must end with newline character |
+| **Trailing spaces** | Prohibited |
+
+### Content Formatting
+
+#### Headers
+- Use `#` with a space after for headers
+- Add one empty line before and after the header
+
+#### Lists
+- Use `-` or `*` for unordered lists
+- Add one empty line before the list
+
+
+#### Code blocks
+- Use triple backticks with language specification
+- Add one empty line before and after the code block
+
+```markdown
+Code example:
+
+```python
+def hello_world():
+    print("Hello, World!")
+```
+```
+
+#### Inline code
+- Use single backticks for short code fragments
+
+
+### Indentation Rules
+
+#### General Principles
+- **Headers**: One empty line before and after
+- **Lists**: One empty line before the list
+- **Code blocks**: One empty line before and after
+- **Paragraphs**: One empty line between paragraphs
+
+#### Special Cases
+Add one empty line before and after lines that start with:
+- Any number of spaces + `#` (headers)
+- Any number of spaces + `{%` (Liquid tags)
+- Any number of spaces + ` ``` ` (code blocks)
+
+## Compliance Check
+
+To check compliance with the rules, use:
+```bash
+ya style [file or dir]
+```

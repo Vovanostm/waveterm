@@ -1,0 +1,46 @@
+{
+  "mcpServers": {
+    "yandex": {
+      "disabled": true,
+      "timeout": 60,
+      "alwaysAllow": [
+        "tracker_mcp-GetIssue",
+        "intrasearch-intrasearch",
+        "tracker_mcp-GetIssues",
+        "tracker_mcp-GetIssueLinks",
+        "yt-list_dir",
+        "yt-find",
+        "context_agent-gather_context",
+        "yt-get_attributes_account"
+      ],
+      "disabledTools": [],
+      "type": "stdio",
+      "command": "/Users/vovanostm/arcadia/ml/infra/model_context_protocol/tools/proxy_client/proxy_client",
+      "args": [
+        "-F",
+        "/Users/vovanostm/.mcp_store/oauth_token",
+        "--endpoint",
+        "mcp.yandex.net/ws"
+      ],
+      "cwd": "/"
+    },
+    "Figma Desktop": {
+      "url": "http://127.0.0.1:3845/mcp"
+    },
+    "debug-electron-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@debugelectron/debug-electron-mcp@latest"
+      ],
+      "timeout": 60,
+      "alwaysAllow": [
+        "get_electron_window_info",
+        "list_electron_windows",
+        "take_screenshot",
+        "read_electron_logs",
+        "send_command_to_electron"
+      ]
+    }
+  }
+}

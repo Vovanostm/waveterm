@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wave Terminal Theme Switcher Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .status {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .switcher {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .switcher-label {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .theme-select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--border-default);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .theme-select:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .theme-select:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(0, 122, 204, 0.1);
+    }
+
+    .theme-description {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      min-height: 1.5rem;
+    }
+
+    .theme-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .theme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .theme-btn:hover {
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-btn.active {
+      background: var(--accent-primary);
+      color: white;
+      border-color: var(--accent-primary);
+      box-shadow: 0 2px 8px rgba(0, 122, 204, 0.3);
+    }
+
+    .theme-btn-icon {
+      font-size: 2rem;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .demo-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    .demo-card h3 {
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .color-sample {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .color-box {
+      width: 1rem;
+      height: 1rem;
+      border-radius: 4px;
+    }
+
+    .color-label {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .demo-button {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 0.5rem;
+    }
+
+    .demo-button-primary {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .demo-button-primary:hover {
+      opacity: 0.9;
+    }
+
+    .demo-button-secondary {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .demo-button-secondary:hover {
+      background: var(--bg-active);
+    }
+
+    .message-box {
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .user-message {
+      background: var(--ai-user-msg-bg);
+      color: var(--text-secondary);
+    }
+
+    .assistant-message {
+      background: var(--ai-assistant-msg-bg);
+      color: var(--text-secondary);
+    }
+
+    .message-box strong {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Wave Terminal Theme System</h1>
+    <div class="status" id="status">
+      Current: <strong id="current-theme">light</strong>
+    </div>
+
+    <div class="switcher">
+      <div class="switcher-label">THEME MODE (SELECT)</div>
+      <select id="theme-select" class="theme-select">
+        <option value="light">☀️ Light</option>
+        <option value="dark">🌙 Dark</option>
+        <option value="system">💻 System</option>
+      </select>
+      <div id="theme-description" class="theme-description"></div>
+    </div>
+
+    <div class="switcher" style="margin-top: 1rem;">
+      <div class="switcher-label">QUICK SWITCH (BUTTONS)</div>
+      <div class="theme-buttons">
+        <button class="theme-btn active" data-theme="light">
+          <span class="theme-btn-icon">☀️</span>
+          <span>Light</span>
+        </button>
+        <button class="theme-btn" data-theme="dark">
+          <span class="theme-btn-icon">🌙</span>
+          <span>Dark</span>
+        </button>
+        <button class="theme-btn" data-theme="system">
+          <span class="theme-btn-icon">💻</span>
+          <span>System</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="demo-grid">
+      <div class="demo-card">
+        <h3>Colors</h3>
+        <div class="color-sample">
+          <div class="color-box" style="background: var(--accent-primary);"></div>
+          <span class="color-label">Accent</span>
+        </div>
+        <div class="color-sample">
+          <div class="color-box" style="background: var(--error);"></div>
+          <span class="color-label">Error</span>
+        </div>
+        <div class="color-sample">
+          <div class="color-box" style="background: var(--warning);"></div>
+          <span class="color-label">Warning</span>
+        </div>
+        <div class="color-sample">
+          <div class="color-box" style="background: var(--success);"></div>
+          <span class="color-label">Success</span>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <h3>Interactive</h3>
+        <button class="demo-button demo-button-primary">Primary Button</button>
+        <button class="demo-button demo-button-secondary">Secondary Button</button>
+      </div>
+    </div>
+
+    <div class="message-box user-message">
+      💬 <strong>AI Chat User Message</strong> - This is how user messages appear
+    </div>
+
+    <div class="message-box assistant-message">
+      🤖 <strong>AI Assistant Response</strong> - This is how assistant messages appear
+    </div>
+  </div>
+
+  <script type="module">
+    // Simulated theme manager for demo
+    const themes = {
+      light: {
+        '--bg-primary': '#FFFFFF',
+        '--bg-secondary': '#F8F8F8',
+        '--bg-tertiary': '#F0F0F0',
+        '--text-primary': '#000000',
+        '--text-secondary': '#3B3B3B',
+        '--text-muted': '#6E7681',
+        '--border-default': 'rgba(0, 0, 0, 0.12)',
+        '--accent-primary': '#0451a5',
+        '--error': '#C62828',
+        '--warning': '#F9A825',
+        '--success': '#388E3C',
+        '--bg-hover': 'rgba(0, 0, 0, 0.06)',
+        '--bg-active': 'rgba(4, 81, 165, 0.12)',
+        '--ai-user-msg-bg': '#E3F2FD',
+        '--ai-assistant-msg-bg': '#F0F4FF',
+      },
+      dark: {
+        '--bg-primary': '#1E1E1E',
+        '--bg-secondary': '#252526',
+        '--bg-tertiary': '#2D2D30',
+        '--text-primary': '#CCCCCC',
+        '--text-secondary': '#E0E0E0',
+        '--text-muted': '#969696',
+        '--border-default': 'rgba(255, 255, 255, 0.12)',
+        '--accent-primary': '#007ACC',
+        '--error': '#F48771',
+        '--warning': '#CCA700',
+        '--success': '#89D185',
+        '--bg-hover': 'rgba(255, 255, 255, 0.1)',
+        '--bg-active': 'rgba(14, 99, 156, 0.3)',
+        '--ai-user-msg-bg': 'rgba(14, 99, 156, 0.2)',
+        '--ai-assistant-msg-bg': 'rgba(100, 100, 100, 0.15)',
+      }
+    };
+
+    function applyTheme(themeId) {
+      const effectiveTheme = themeId === 'system' 
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : themeId;
+
+      const tokens = themes[effectiveTheme];
+      Object.entries(tokens).forEach(([key, value]) => {
+        document.documentElement.style.setProperty(key, value);
+      });
+
+      document.documentElement.setAttribute('data-theme', effectiveTheme);
+      document.getElementById('current-theme').textContent = 
+        themeId === 'system' ? `${effectiveTheme} (auto)` : effectiveTheme;
+
+      // Update active button
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === themeId);
+      });
+
+      // Update select
+      document.getElementById('theme-select').value = themeId;
+
+      // Update description
+      const descriptions = {
+        light: 'Best for bright environments and daytime use',
+        dark: 'Reduces eye strain in low-light conditions',
+        system: `Following system theme: ${effectiveTheme}`,
+      };
+      document.getElementById('theme-description').textContent = descriptions[themeId];
+
+      // Save preference
+      localStorage.setItem('wave:theme:mode', themeId);
+    }
+
+    // Initialize
+    const savedTheme = localStorage.getItem('wave:theme:mode') || 'light';
+    applyTheme(savedTheme);
+
+    // Add click handlers for buttons
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.theme);
+      });
+    });
+
+    // Add change handler for select
+    document.getElementById('theme-select').addEventListener('change', (e) => {
+      applyTheme(e.target.value);
+    });
+
+    // Listen for system theme changes
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      const currentMode = localStorage.getItem('wave:theme:mode');
+      if (currentMode === 'system') {
+        applyTheme('system');
+      }
+    });
+
+    console.log('✅ Theme switcher demo loaded');
+    console.log('📝 Saved theme preference:', localStorage.getItem('wave:theme:mode'));
+  </script>
+</body>
+</html>

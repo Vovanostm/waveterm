@@ -1,0 +1,233 @@
+.theme-demo {
+  padding: 2rem;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+.theme-demo-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border-default);
+}
+
+.theme-demo-header h1 {
+  margin: 0 0 1rem 0;
+  color: var(--accent-primary);
+}
+
+.theme-demo-info {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.theme-demo-info p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.theme-demo-info strong {
+  color: var(--accent-primary);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.theme-demo-controls {
+  margin-bottom: 2rem;
+}
+
+.theme-demo-controls h2 {
+  margin-top: 0;
+  color: var(--text-primary);
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.button-group button {
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.button-group button:hover {
+  background-color: var(--bg-hover);
+  transform: translateY(-2px);
+}
+
+.button-group button.active {
+  background-color: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+.theme-demo-tokens {
+  margin-bottom: 2rem;
+}
+
+.theme-demo-tokens h2 {
+  color: var(--text-primary);
+}
+
+.tokens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.token-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.token-card:hover {
+  background-color: var(--bg-hover);
+  transform: translateY(-2px);
+}
+
+.token-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-default);
+}
+
+.token-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.token-name {
+  font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+  font-size: 0.85rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.token-label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.theme-demo-examples {
+  margin-bottom: 2rem;
+}
+
+.theme-demo-examples h2 {
+  color: var(--text-primary);
+}
+
+.example-card {
+  padding: 1.5rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  margin-top: 1rem;
+  transition: all 0.2s;
+}
+
+.example-card:hover {
+  background-color: var(--bg-hover);
+}
+
+.example-card h3 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+}
+
+.example-card p.muted {
+  margin: 0 0 1rem 0;
+  color: var(--text-muted);
+}
+
+.example-button {
+  padding: 0.5rem 1rem;
+  background-color: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.example-button:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.example-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.state-box {
+  padding: 1rem;
+  border-radius: 8px;
+  border: 2px solid;
+}
+
+.state-box strong {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.state-box p {
+  margin: 0;
+}
+
+.error-state {
+  background-color: var(--error-bg);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.warning-state {
+  background-color: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.success-state {
+  background-color: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.theme-demo-footer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--border-default);
+  text-align: center;
+}
+
+.theme-demo-footer p {
+  margin: 0.5rem 0;
+  color: var(--text-primary);
+}
+
+.theme-demo-footer p.muted {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

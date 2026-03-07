@@ -1,0 +1,74 @@
+---
+description: Wave Terminal naming conventions (verified from codebase)
+globs:
+alwaysApply: false
+---
+
+# Naming Conventions
+
+## MUST
+
+**Note**: Wave Terminal uses mixed naming conventions. Follow the pattern used in the directory you're working in.
+
+### Files and Directories
+
+| Entity | Pattern | Examples |
+|--------|---------|----------|
+| Elements (UI primitives) | camelCase | `button.tsx`, `modal.tsx`, `input.tsx` |
+| Theme components | kebab-case | `theme-select.tsx`, `theme-switcher.tsx` |
+| Builder components | kebab-case | `builder-app.tsx`, `app-selection-modal.tsx` |
+| Views | camelCase or lowercase | `waveai.tsx`, `preview.tsx`, `csvview.tsx` |
+| View models | kebab-case + model | `preview-model.tsx`, `vdom-model.tsx` |
+| Tests | matches source + .test | `button.test.tsx`, `theme-manager.test.ts` |
+| SCSS | matches component | `button.scss`, `modal.scss` |
+
+### TypeScript Types
+
+| Entity | Format | Examples |
+|--------|--------|----------|
+| Props interfaces | `ComponentNameProps` | `ButtonProps`, `ModalProps` |
+| Theme interfaces | `I` + PascalCase | `IThemeDefinition`, `IThemeState` |
+| Other interfaces | No prefix (most common) | `ConnStatus`, `TabIndicator` |
+| Types | No prefix | `SpecializedViewProps`, `BlockData` |
+| Type aliases | `T` + PascalCase (theme only) | `TThemeMode`, `TResult` |
+
+### Components
+
+| Entity | Format | Examples |
+|--------|--------|----------|
+| Component names | PascalCase | `Button`, `Modal`, `ThemeSelect` |
+| displayName | PascalCase | `Button.displayName = "Button"` |
+
+### CSS Classes
+
+| Type | Style | Examples |
+|------|-------|----------|
+| SCSS | BEM with prefix | `.wave-button`, `.modal-container` |
+| Tailwind | utility classes | `flex`, `text-primary`, `bg-secondary/30` |
+
+## SHOULD
+
+- Match naming pattern of surrounding files in the same directory
+- Use descriptive names (avoid abbreviations except common ones: `id`, `url`, `api`)
+- Component files should match component name (case may vary by directory)
+
+## Examples
+
+```typescript
+// ✅ Correct - element/ directory pattern
+// File: frontend/app/element/button.tsx
+interface ButtonProps { ... }
+const Button = memo(forwardRef<HTMLButtonElement, ButtonProps>(...));
+Button.displayName = "Button";
+export { Button };
+
+// ✅ Correct - theme/ directory pattern
+// File: frontend/app/theme/components/theme-select.tsx
+interface ThemeSelectProps { ... }
+const ThemeSelect = memo(function ThemeSelect(props: ThemeSelectProps) { ... });
+export { ThemeSelect };
+
+// ✅ Correct - theme types with I prefix
+interface IThemeDefinition { ... }
+type TThemeMode = "light" | "dark" | "system";
+```

@@ -1,0 +1,153 @@
+// Copyright 2024, Command Line Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+.waveai {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
+
+    .waveai-chat {
+        flex: 1 1 auto;
+        overflow: hidden;
+        .chat-window-container {
+            overflow-y: auto;
+            margin-bottom: 0;
+            height: 100%;
+
+            .chat-window {
+                flex-flow: column nowrap;
+                display: flex;
+                gap: 8px;
+
+                // This is the filler that will push the chat messages to the bottom until the chat window is full
+                .filler {
+                    flex: 1 1 auto;
+                }
+
+                .chat-msg-container {
+                    display: flex;
+                    gap: 8px;
+                    .chat-msg {
+                        margin: 10px 0;
+                        display: flex;
+                        align-items: flex-start;
+                        border-radius: 8px;
+
+                        &.chat-msg-header {
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: flex-start;
+
+                            .icon-box {
+                                padding-top: 0;
+                                border-radius: 4px;
+                                background-color: var(--bg-tertiary);
+                                display: flex;
+                                padding: 6px;
+                            }
+                        }
+
+                        &.chat-msg-assistant {
+                            color: var(--text-secondary);
+                            background-color: var(--ai-assistant-msg-bg);
+                            margin-right: auto;
+                            padding: 10px;
+                            max-width: 85%;
+
+                            .markdown {
+                                width: 100%;
+
+                                pre {
+                                    white-space: pre-wrap;
+                                    word-break: break-word;
+                                    max-width: 100%;
+                                    overflow-x: auto;
+                                    margin-left: 0;
+                                }
+                            }
+                        }
+                        &.chat-msg-user {
+                            margin-left: auto;
+                            padding: 10px;
+                            max-width: 85%;
+                            background-color: var(--ai-user-msg-bg);
+                            color: var(--text-primary);
+                        }
+
+                        &.chat-msg-error {
+                            color: var(--error);
+                            background-color: var(--error-bg);
+                            margin-right: auto;
+                            padding: 10px;
+                            max-width: 85%;
+
+                            .markdown {
+                                width: 100%;
+
+                                pre {
+                                    white-space: pre-wrap;
+                                    word-break: break-word;
+                                    max-width: 100%;
+                                    overflow-x: auto;
+                                    margin-left: 0;
+                                }
+                            }
+                        }
+
+                        &.typing-indicator {
+                            margin-top: 4px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .waveai-controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 8px 6px;
+
+        .waveai-input-wrapper {
+            padding: 8px 12px;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            border-radius: 6px;
+            border: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent);
+            background-color: var(--bg-primary);
+
+            .waveai-input {
+                color: var(--text-primary);
+                background-color: var(--bg-primary);
+                resize: none;
+                width: 100%;
+                border: transparent;
+                outline: none;
+                overflow: auto;
+                overflow-wrap: anywhere;
+                height: 21px;
+            }
+        }
+
+        .waveai-submit-button {
+            border-radius: 100%;
+            width: 27px;
+            aspect-ratio: 1 /1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            padding: 0;
+        }
+    }
+}

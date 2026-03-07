@@ -1,0 +1,26 @@
+{
+  "deepseek-31": {
+    "display:name": "🚀 DeepSeek v3.1 (Internal)",
+    "display:order": 1,
+    "display:icon": "rocket",
+    "display:description": "Powerful model for coding and reasoning tasks",
+    "ai:provider": "custom",
+    "ai:apitype": "openai-chat",
+    "ai:model": "deepseek-v3-1-terminus",
+    "ai:endpoint": "https://api.eliza.yandex.net/raw/internal/deepseek-v3-1-terminus/v1/chat/completions",
+    "ai:apitoken": "$ENV:SOY_TOKEN",
+    "ai:capabilities": ["tools"]
+  },
+  "qwen-coder-480b": {
+    "display:name": "💻 Qwen Coder 480B (Internal)",
+    "display:order": 3,
+    "display:icon": "code",
+    "display:description": "Specialized model for programming tasks",
+    "ai:provider": "custom",
+    "ai:apitype": "openai-chat",
+    "ai:model": "qwen3-coder-480b-a35b-runtime",
+    "ai:endpoint": "https://api.eliza.yandex.net/raw/internal/qwen3-coder-480b-a35b-runtime/v1/chat/completions",
+    "ai:apitoken": "$ENV:SOY_TOKEN",
+    "ai:capabilities": ["tools"]
+  }
+}

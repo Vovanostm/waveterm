@@ -1,0 +1,42 @@
+---
+description: Core Wave Terminal development standards
+globs:
+alwaysApply: true
+---
+
+# Wave Terminal Standards
+
+## MUST
+
+- All new files must include copyright header: `// Copyright 202X, Command Line Inc.` + `// SPDX-License-Identifier: Apache-2.0`
+- Use TypeScript for all new code
+- Use absolute imports via `@/` aliases: `@/app`, `@/view`, `@/element`, `@/store`, `@/layout`, `@/util`, `@/shadcn`
+- No unused imports or variables
+- Follow DRY principle (extract repeated code)
+- Use American English spelling in code and comments
+- Follow existing file naming patterns in the directory you're working in (mixed conventions exist)
+
+## SHOULD
+
+- Prefer named exports over default exports: `export { Button }`
+- Break down functions >50 lines into smaller units
+- Group imports: external libraries first, then internal modules
+- Document public APIs with JSDoc
+- Use Prettier for formatting (120 printWidth, organize imports)
+
+## Examples
+
+```typescript
+// ✅ Correct - copyright header + named export
+// Copyright 2026, Command Line Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+import { Button } from "@/element/button";
+import { useTheme } from "@/app/theme";
+
+export { MyComponent };
+
+// ❌ Incorrect - no copyright, relative imports, default export
+import Button from "../../element/button";
+export default MyComponent;
+```

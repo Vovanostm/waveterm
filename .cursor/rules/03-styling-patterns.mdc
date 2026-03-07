@@ -1,0 +1,75 @@
+---
+description: Styling conventions for Wave Terminal
+globs: "*.scss,*.css,*.tsx"
+alwaysApply: false
+---
+
+# Styling Patterns
+
+## MUST
+
+- Use SCSS or Tailwind CSS (project uses both)
+- SCSS: BEM-style classes with component prefix (`.wave-button`, `.modal-container`)
+- Tailwind: Use Tailwind v4 utility classes for layout and spacing
+- Import styles in component: `import "./component.scss"` or use Tailwind classes
+- Avoid `!important` unless absolutely necessary (add comment explaining why)
+
+## Styling Approaches by Area
+
+| Directory | Primary Style | Pattern |
+|-----------|---------------|---------|
+| `frontend/app/element/` | SCSS | `.wave-button`, `.modal-container` |
+| `frontend/app/theme/` | Tailwind | `flex flex-col gap-6`, `text-primary` |
+| `frontend/builder/` | Tailwind | `p-4 bg-secondary` |
+| `frontend/app/view/` | Mixed | SCSS for older, Tailwind for newer |
+
+## SCSS Patterns
+
+```scss
+// ✅ Correct - BEM-style with component prefix
+.wave-button {
+  padding: 8px 16px;
+
+  &.solid {
+    background: var(--button-bg-primary);
+  }
+
+  &.outline {
+    border: 1px solid var(--button-border-primary);
+  }
+}
+
+// ❌ Incorrect - generic names, nested selectors
+.button {
+  padding: 8px;
+  .icon {
+    .svg {
+      fill: red;
+    }
+  }
+}
+```
+
+## Tailwind Patterns
+
+```tsx
+// ✅ Correct - semantic Tailwind classes
+<div className="flex flex-col gap-6 p-6 max-w-2xl">
+  <h1 className="text-2xl font-bold text-primary">Title</h1>
+  <button className="px-4 py-2 bg-primary text-primary-foreground">
+    Click me
+  </button>
+</div>
+
+// ❌ Incorrect - inline styles
+<div style={{ display: 'flex', padding: '24px' }}>
+  <h1 style={{ fontSize: '24px' }}>Title</h1>
+</div>
+```
+
+## SHOULD
+
+- Use CSS variables for theme colors (e.g., `var(--text-primary)`)
+- Keep SCSS files focused (one component per file)
+- Use Tailwind for rapid prototyping and layout
+- Use SCSS for complex component-specific styles

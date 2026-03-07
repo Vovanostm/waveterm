@@ -1,0 +1,7 @@
+---
+description: Test writing rules. Testing.
+globs:
+alwaysApply: false
+---
+1. Do not create tests for private methods.
+2. When creating tests, follow the test style adopted in the project.

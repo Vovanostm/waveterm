@@ -1,0 +1,149 @@
+// Copyright 2024, Command Line Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+:root {
+    /* Alias legacy names to tokens for backward compatibility during migration */
+    --main-bg-color: var(--bg-primary);
+    --main-text-color: var(--text-primary);
+    --panel-bg-color: var(--bg-secondary);
+    --border-color: var(--border-default);
+    --accent-color: var(--accent-primary);
+    --secondary-text-color: var(--text-secondary);
+    --grey-text-color: var(--text-muted);
+    --highlight-bg-color: var(--bg-active);
+    --block-bg-color: var(--bg-secondary);
+    --modal-bg-color: var(--popover-bg);
+    --hover-bg-color: var(--bg-hover);
+    --error-color: var(--error);
+    --warning-color: var(--warning);
+    --success-color: var(--success);
+    --block-bg-solid-color: var(--bg-primary);
+    --keybinding-color: var(--text-primary);
+    --keybinding-bg-color: var(--bg-secondary);
+    --keybinding-border-color: var(--border-default);
+    --scrollbar-thumb-color: var(--scrollbar-thumb);
+    --scrollbar-thumb-hover-color: var(--scrollbar-thumb-hover);
+    --scrollbar-thumb-active-color: var(--scrollbar-thumb-active);
+    --modal-header-bottom-border-color: var(--border-default);
+    --modal-border-color: var(--border-default);
+    --link-color: var(--accent-primary);
+    --form-element-border-color: var(--border-default);
+    --form-element-bg-color: var(--bg-primary);
+    --form-element-text-color: var(--text-primary);
+    --form-element-primary-text-color: var(--text-primary);
+    --form-element-primary-color: var(--accent-primary);
+    --form-element-secondary-color: var(--bg-hover);
+    --form-element-error-color: var(--error);
+
+    /* Non-theme variables - layout, typography, z-index */
+    --title-font-size: 18px;
+    --window-opacity: 1;
+    --base-font: normal 14px / normal "Inter", sans-serif;
+    --fixed-font: normal 14px / normal "Menlo", monospace;
+    --markdown-font-family:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji";
+    --markdown-font-size: 14px;
+    --markdown-fixed-font-size: 12px;
+    --block-border-radius: 8px;
+
+    --scrollbar-background-color: transparent;
+
+    --header-font: 700 11px / normal "Inter", sans-serif;
+    --header-icon-size: 14px;
+    --header-icon-width: 16px;
+    --header-height: 30px;
+
+    /* z-index values */
+    --zindex-header-hover: 100;
+    --zindex-termstickers: 20;
+    --zindex-modal: 2;
+    --zindex-modal-wrapper: 500;
+    --zindex-modal-backdrop: 1;
+    --zindex-typeahead-modal: 100;
+    --zindex-typeahead-modal-backdrop: 90;
+    --zindex-elem-modal: 100;
+    --zindex-window-drag: 100;
+    --zindex-tab-name: 3;
+    --zindex-layout-display-container: 0;
+    --zindex-layout-last-magnified-node: 1;
+    --zindex-layout-last-ephemeral-node: 2;
+    --zindex-layout-resize-handle: 3;
+    --zindex-layout-placeholder-container: 4;
+    --zindex-layout-overlay-container: 5;
+    --zindex-layout-magnified-node-backdrop: 6;
+    --zindex-layout-magnified-node: 7;
+    --zindex-layout-ephemeral-node-backdrop: 8;
+    --zindex-layout-ephemeral-node: 9;
+    --zindex-block-mask-inner: 10;
+    --zindex-app-background: -1;
+
+    /* Toggle colors - reference tokens */
+    --toggle-bg-color: var(--border-default);
+    --toggle-thumb-color: var(--text-primary);
+    --toggle-checked-bg-color: var(--accent-primary);
+
+    /* Modal - shadow uses border for theme consistency */
+    --modal-shadow-color: color-mix(in srgb, var(--text-primary) 15%, transparent);
+    --modal-border-radius: 6px;
+    --modal-box-shadow: box-shadow: 0px 8px 24px 0px var(--modal-shadow-color);
+
+    /* Semantic colors - use tokens */
+    --conn-icon-color: var(--accent-primary);
+    --conn-icon-color-1: var(--accent-primary);
+    --conn-icon-color-2: var(--conn-icon-2);
+    --conn-icon-color-3: var(--conn-icon-3);
+    --conn-icon-color-4: var(--error);
+    --conn-icon-color-5: var(--accent-primary);
+    --conn-icon-color-6: var(--warning);
+    --conn-icon-color-7: var(--conn-icon-7);
+    --conn-icon-color-8: var(--success);
+    --conn-status-overlay-bg-color: color-mix(in srgb, var(--warning) 20%, transparent);
+
+    --sysinfo-cpu-color: var(--success);
+    --sysinfo-mem-color: var(--accent-primary);
+
+    /* bulb-color set by theme */
+
+    /* Term colors - use ansi tokens from theme */
+    --term-black: var(--ansi-black);
+    --term-red: var(--ansi-red);
+    --term-green: var(--ansi-green);
+    --term-yellow: var(--ansi-yellow);
+    --term-blue: var(--ansi-blue);
+    --term-magenta: var(--ansi-magenta);
+    --term-cyan: var(--ansi-cyan);
+    --term-white: var(--ansi-white);
+    --term-bright-black: var(--ansi-bright-black);
+    --term-bright-red: var(--ansi-bright-red);
+    --term-bright-green: var(--ansi-bright-green);
+    --term-bright-yellow: var(--ansi-bright-yellow);
+    --term-bright-blue: var(--ansi-bright-blue);
+    --term-bright-magenta: var(--ansi-bright-magenta);
+    --term-bright-cyan: var(--ansi-bright-cyan);
+    --term-bright-white: var(--ansi-bright-white);
+
+    --term-gray: var(--text-muted);
+    --term-cmdtext: var(--text-primary);
+    --term-foreground: var(--text-primary);
+    --term-background: var(--bg-primary);
+    --term-selection-background: color-mix(in srgb, var(--text-primary) 40%, transparent);
+    --term-cursor-accent: var(--text-primary);
+
+    /* Button colors - use tokens */
+    --button-text-color: var(--text-primary);
+    --button-green-bg: var(--success);
+    --button-green-border-color: color-mix(in srgb, var(--success) 90%, black);
+    --button-grey-bg: var(--bg-hover);
+    --button-grey-hover-bg: color-mix(in srgb, var(--text-primary) 12%, transparent);
+    --button-grey-border-color: var(--border-default);
+    --button-grey-outlined-color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+    --button-red-bg: var(--error);
+    --button-red-hover-bg: color-mix(in srgb, var(--error) 90%, white);
+    --button-red-border-color: color-mix(in srgb, var(--error) 90%, white);
+    --button-red-outlined-color: var(--error);
+    --button-yellow-bg: var(--warning);
+    --button-yellow-hover-bg: color-mix(in srgb, var(--warning) 90%, white);
+
+    --tab-green: var(--success);
+}

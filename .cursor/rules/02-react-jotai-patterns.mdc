@@ -1,0 +1,91 @@
+---
+description: React component patterns and Jotai state management
+globs: "*.tsx,*.ts"
+alwaysApply: false
+---
+
+# React & Jotai Patterns
+
+## MUST
+
+- All components must be functional (no class components)
+- Use Jotai for global state (not Redux, Context, or local state for shared data)
+- Access global store via `globalStore` from `@/store/jotaiStore`
+- Use `useAtom`, `useAtomValue`, `useSetAtom` from `jotai` for reactivity
+- Props interfaces: use `ComponentNameProps` format (no `I` prefix required)
+- Use `memo()` for components with stable props to prevent unnecessary re-renders
+- Use `forwardRef()` when component needs to expose a ref
+
+## Component Declaration Styles
+
+Multiple styles are acceptable (follow patterns in the directory):
+
+```typescript
+// Style 1: memo + forwardRef (for components with refs)
+const Button = memo(forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ children, ...props }, ref) => {
+    return <button ref={ref} {...props}>{children}</button>;
+  }
+));
+Button.displayName = "Button";
+
+// Style 2: memo + function (for newer components)
+const ThemeSelect = memo(function ThemeSelect({ value, onChange }: ThemeSelectProps) {
+  return <select value={value} onChange={onChange}>...</select>;
+});
+
+// Style 3: plain function declaration (for simple components)
+function SpecializedView({ model }: SpecializedViewProps) {
+  return <div>...</div>;
+}
+```
+
+## Jotai State Patterns
+
+```typescript
+// Global atoms (in store/global-atoms.ts or similar)
+const windowIdAtom = atom(initOpts.windowId) as PrimitiveAtom<string>;
+
+// Derived atoms
+const settingsAtom = atom((get) => {
+  return get(fullConfigAtom)?.settings ?? {};
+});
+
+// WOS (Wave Object Store) - for backend-synced objects
+const workspace = WOS.getObjectValue<Workspace>(
+  WOS.makeORef("workspace", workspaceId),
+  get
+);
+
+// Component usage
+function MyComponent() {
+  const settings = useAtomValue(atoms.settingsAtom);
+  const [windowId, setWindowId] = useAtom(atoms.windowIdAtom);
+
+  return <div>{windowId}</div>;
+}
+```
+
+## SHOULD
+
+- Separate logic (hooks) from presentation (JSX)
+- Use custom hooks for complex state logic
+- Keep components small and focused (Single Responsibility)
+- Use composition over complex conditionals
+
+## Examples
+
+```typescript
+// ✅ Correct - props without I prefix, named export
+interface ButtonProps {
+  children: ReactNode;
+  onClick: () => void;
+}
+
+export const Button = memo(({ children, onClick }: ButtonProps) => {
+  return <button onClick={onClick}>{children}</button>;
+});
+
+// ❌ Incorrect - inline styles, no types
+export default ({ text, click }) => <button style={{color: 'red'}} onClick={click}>{text}</button>;
+```

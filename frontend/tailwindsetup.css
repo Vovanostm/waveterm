@@ -1,0 +1,117 @@
+/* Copyright 2025, Command Line Inc.
+   SPDX-License-Identifier: Apache-2.0 */
+
+@import "tailwindcss";
+@source "../node_modules/streamdown/dist/index.js";
+
+@theme {
+    /* Theme colors - reference tokens (set by ThemeApplier) */
+    --color-background: var(--bg-primary);
+    --color-foreground: var(--text-secondary);
+    --color-white: var(--text-primary);
+    --color-primary: var(--text-primary);
+    --color-muted-foreground: var(--text-muted);
+    --color-secondary: var(--text-muted);
+    --color-muted: var(--text-muted);
+    --color-accent-50: var(--accent-50);
+    --color-accent-100: var(--accent-100);
+    --color-accent-200: var(--accent-200);
+    --color-accent-300: var(--accent-300);
+    --color-accent-400: var(--accent-400);
+    --color-accent-500: var(--accent-500);
+    --color-accent-600: var(--accent-600);
+    --color-accent-700: var(--accent-700);
+    --color-accent-800: var(--accent-800);
+    --color-accent-900: var(--accent-900);
+    --color-error: var(--error);
+    --color-warning: var(--warning);
+    --color-success: var(--success);
+    --color-panel: var(--bg-secondary);
+    --color-hover: var(--bg-hover);
+    --color-border: var(--border-default);
+    --color-modalbg: var(--popover-bg);
+    --color-accentbg: var(--accentbg);
+    --color-hoverbg: var(--bg-hover);
+    --color-highlightbg: var(--bg-active);
+    --color-accent: var(--accent-primary);
+    --color-accenthover: var(--accenthover);
+
+    /* Typography, layout, utility - non-theme */
+    --font-sans: "Inter", sans-serif;
+    --font-mono: "Menlo", monospace;
+    --font-markdown:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji";
+
+    --text-xxs: 10px;
+    --text-title: 18px;
+    --text-default: 14px;
+
+    --radius: 8px;
+
+    /* ANSI colors - reference theme tokens */
+    --ansi-black: var(--ansi-black);
+    --ansi-red: var(--ansi-red);
+    --ansi-green: var(--ansi-green);
+    --ansi-yellow: var(--ansi-yellow);
+    --ansi-blue: var(--ansi-blue);
+    --ansi-magenta: var(--ansi-magenta);
+    --ansi-cyan: var(--ansi-cyan);
+    --ansi-white: var(--ansi-white);
+    --ansi-brightblack: var(--ansi-bright-black);
+    --ansi-brightred: var(--ansi-bright-red);
+    --ansi-brightgreen: var(--ansi-bright-green);
+    --ansi-brightyellow: var(--ansi-bright-yellow);
+    --ansi-brightblue: var(--ansi-bright-blue);
+    --ansi-brightmagenta: var(--ansi-bright-magenta);
+    --ansi-brightcyan: var(--ansi-bright-cyan);
+    --ansi-brightwhite: var(--ansi-bright-white);
+
+    --container-w600: 600px;
+    --container-w450: 450px;
+    --container-w350: 350px;
+    --container-xs: 300px;
+    --container-xxs: 200px;
+    --container-tiny: 120px;
+
+    --z-window-drag: 100;
+}
+
+:root {
+    --zoomfactor: 1;
+    --zoomfactor-inv: 1;
+}
+
+/* Monaco editor scrollbar - uses theme tokens */
+.monaco-editor .slider {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+.monaco-editor .slider:hover {
+    background: var(--scrollbar-thumb-hover);
+}
+
+/* Chart tooltip styling for sysinfo plots */
+svg [aria-label="tip"] g path {
+    color: var(--border-color);
+}
+
+.ellipsis {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@keyframes float-up {
+    0% {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -40px);
+        opacity: 0;
+    }
+}

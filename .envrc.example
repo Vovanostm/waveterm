@@ -1,0 +1,11 @@
+# Wave Terminal Development Environment
+# Copy this file to .envrc and customize as needed
+
+# Development cloud endpoints
+export WCLOUD_ENDPOINT=http://localhost:8080
+export WAVETERM_DEV=1
+
+# IMPORTANT: Do NOT set NODE_TLS_REJECT_UNAUTHORIZED=0
+# This creates security warnings and disables certificate verification
+# If you have this set in your shell, unset it:
+# unset NODE_TLS_REJECT_UNAUTHORIZED

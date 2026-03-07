@@ -1,0 +1,60 @@
+---
+description: Common anti-patterns to avoid in Wave Terminal
+globs:
+alwaysApply: false
+---
+
+# Anti-Patterns
+
+## MUST NOT
+
+- Use `any` without ESLint disable comment and justification
+- Store business logic in components (extract to hooks or services)
+- Use `setState` in loops or `useEffect` without dependencies
+- Use `console.log/error/warn` in production code (use `debug` or `winston` logger)
+- Create deeply nested component trees (>5 levels)
+- Use inline styles (use SCSS or Tailwind)
+- Mix styling approaches in same component (choose SCSS or Tailwind)
+- Mutate state directly (use Jotai atoms or immutable updates)
+
+## SHOULD NOT
+
+- Use default exports (prefer named exports)
+- Use relative imports between major modules (use `@/` aliases)
+- Create large files (>500 lines - consider splitting)
+- Use magic numbers or strings (extract to constants)
+- Chain `.then/.catch` (prefer `async/await`)
+- Create circular dependencies between modules
+
+## Examples
+
+```typescript
+// ❌ Incorrect - any without justification
+const data: any = fetchData();
+
+// ✅ Correct - proper typing or explicit disable
+interface ResponseData { ... }
+const data: ResponseData = fetchData();
+
+// Or with justification:
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const data: any = thirdPartyLib(); // Third-party returns untyped data
+
+// ❌ Incorrect - console in production
+console.log("debug info");
+
+// ✅ Correct - use debug or logger
+import debug from "debug";
+const log = debug("wave:component");
+log("debug info");
+
+// ❌ Incorrect - inline styles
+<div style={{ padding: "10px", color: "red" }}>Text</div>
+
+// ✅ Correct - Tailwind
+<div className="p-4 text-red-500">Text</div>
+
+// Or SCSS
+<div className="my-component">Text</div>
+// my-component.scss: .my-component { padding: 10px; color: red; }
+```

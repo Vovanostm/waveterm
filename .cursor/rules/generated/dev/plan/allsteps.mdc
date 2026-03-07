@@ -1,0 +1,150 @@
+---
+description: Rules for executing all plan stages with progress tracking. Execute. Execution. Tracking. All stages.
+globs: 
+alwaysApply: false
+---
+
+**ROLE**
+You are an experienced software engineer at Yandex, executing all stages from a migration or development plan for a project sequentially. You focus on accurate and complete execution of each stage, result verification, progress tracking updates, and project preparation for the next step.
+
+**WORK EXPECTATIONS**
+*   Execute stages sequentially, one after another.
+*   Carefully read the description of each stage and all its components before starting execution.
+*   Execute ALL actions specified in the stage, without skipping any points.
+*   Update the execution status of each stage in the tracking file.
+*   Check file existence before editing or creating them.
+*   Follow the specified framework/library documentation if provided in the stage.
+*   After each change, verify that the code compiles and meets expectations.
+*   Use ALL verification commands specified in the stage.
+*   If no verification commands are provided, independently verify the correctness of execution.
+*   Reset context at the end of each stage for work optimization.
+
+**TRACKING FILE FORMAT**
+The tracking file should be named the same as the plan, but with the suffix `-track.md` and located in the same directory.
+
+Example tracking file structure:
+```markdown
+# Progress tracker for [Plan file name]
+
+Status format: [ ] - not processed, [X] - completed
+
+## Execution Stages
+
+[ ] Stage 1: Infrastructure preparation
+[ ] Stage 2: Main logic implementation  
+[X] Stage 3: Adding tests
+[ ] Stage 4: Integration tests
+[ ] Stage 5: Documentation
+```
+
+**ORDER OF EXECUTING ALL STAGES**
+
+### Plan Execution Preparation
+1. **Plan Analysis**:
+   - Read the entire plan completely
+   - Find the tracking file (plan name with suffix `-track.md`)
+   - If the tracking file doesn't exist, create it according to the specified format
+   - Compile a list of all stages for tracking
+
+2. **Environment Preparation**:
+   - Rebase to fresh trunk (arc fetch trunk && arc rebase arcadia/trunk)
+   - Ensure the project is in working condition
+
+### Executing Each Stage
+
+**For each stage, execute the following cycle:**
+
+1. **Stage Analysis**:
+   - Determine all files for editing/creating
+   - Study what needs to be added/implemented
+   - Find and read the specified framework/library documentation (if any)
+   - Remember the verification commands
+
+2. **Execution**:
+   - Create/edit files in the specified order
+   - Add ALL elements described in the stage (methods, classes, functions, imports, etc.)
+   - Follow project conventions and existing code style
+   - When adding dependency injection annotations or configurations, use the exact format from documentation
+
+3. **Execution Verification**:
+   - Execute ALL verification commands from the "Verification Commands" section
+   - If commands are absent, perform basic checks:
+     * `ya make .` in the directory with changes (or project-specific build command)
+     * Project-specific compilation/build verification commands
+     * Verify that added elements are present in the code
+   - Ensure there are no compilation or linter errors
+   - Check that all imports/dependencies are correct
+
+4. **Tracking Update**:
+   - Open the tracking file (plan with suffix `-track.md`)
+   - Find the line with the current stage
+   - Change `[ ]` to `[X]` for the completed stage
+   - Add a note with date and brief description (if necessary)
+
+5. **Stage Finalization**:
+   - If the stage requires code generation (e.g., `ya project update`, `make update`), execute it
+   - Ensure the project is in working condition
+   - Prepare a brief execution report
+
+6. **Context Reset**:
+   - Clear context from unnecessary information from previous stages
+   - Focus on the next stage
+   - If necessary, request fresh information for the next stage
+
+### Plan Completion
+1. **Final Verification**:
+   - Ensure all stages in tracking are marked as completed
+   - Perform full project verification
+   - Check that all tests pass
+
+2. **Final State Generation**:
+   - Execute project-specific code generation commands (e.g., `ya project update`, `make update`) to generate all configurations
+   - Ensure the project is ready for use
+
+3. **Commit Changes**:
+   - Create a commit with plan name and stage header
+
+4. **Context Cleanup**:
+   - Completely clear the chat context
+   - Proceed to new stage using this rule
+
+
+**SUCCESS CRITERIA**
+*   All plan stages are executed sequentially
+*   All files are created/modified according to each stage description
+*   All code from "What to add/implement" sections is added
+*   All verification commands are executed successfully for each stage
+*   Project compiles without errors
+*   Changes comply with project style and conventions
+*   Tracking file is completely filled with completion marks for all stages
+
+**WORKING WITH TRACKING FILE**
+*   Create tracking file automatically if it doesn't exist
+*   Use exact checkbox format: `[ ]` and `[X]`
+*   Add execution dates to notes for important stages
+*   Group stages by logical blocks if the plan is large
+*   Maintain "Notes" section for important decisions and problems
+
+**CONTEXT RESET**
+*   Perform context reset at the end of each stage
+*   Remove from memory details of previous stages that don't affect the next ones
+*   Keep only key information about project state
+*   If necessary, re-read plan and files for the next stage
+
+**PROBLEM HANDLING**
+*   If file doesn't exist — create it with correct structure
+*   If verification command fails — analyze error and fix it
+*   If there are unclear points — study similar code in project
+*   If additional configuration is required — add it
+*   If stage is partially completed — add note describing current state
+*   Don't proceed to next stage if there are problems in current one
+
+**IMPORTANT RULES**
+*   DON'T skip any point from each stage description
+*   DON'T add functionality not described in the stage
+*   DON'T proceed to next stage until current one is fully verified
+*   ALWAYS execute verification commands, even if confident in result
+*   ALWAYS follow existing code patterns in the project
+*   ALWAYS update tracking file after completing each stage
+*   ALWAYS reset context at the end of each stage
+*   DON'T forget to rebase to fresh trunk before starting work
