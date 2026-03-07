@@ -97,7 +97,7 @@ export class BuilderAppPanelModel {
             globalStore.set(this.builderStatusAtom, status);
             this.updateSecretsLatch(status);
         } catch (err) {
-            console.error("Failed to load builder status:", err);
+            log.error("Failed to load builder status", err instanceof Error ? err : new Error(String(err)));
         }
 
         // the apppanel does not render until appId is set, so this will never be null during initialization
@@ -142,7 +142,7 @@ export class BuilderAppPanelModel {
             globalStore.set(this.envVarsArrayAtom, envVarsArray);
             globalStore.set(this.envVarsDirtyAtom, false);
         } catch (err) {
-            console.error("Failed to load environment variables:", err);
+            log.error("Failed to load environment variables", err instanceof Error ? err : new Error(String(err)));
         }
     }
 
@@ -168,7 +168,7 @@ export class BuilderAppPanelModel {
             globalStore.set(this.errorAtom, "");
             this.debouncedRestart();
         } catch (err) {
-            console.error("Failed to save environment variables:", err);
+            log.error("Failed to save environment variables", err instanceof Error ? err : new Error(String(err)));
             globalStore.set(this.errorAtom, `Failed to save environment variables: ${err.message || "Unknown error"}`);
         }
     }

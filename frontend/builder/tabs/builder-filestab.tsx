@@ -54,7 +54,7 @@ const RenameFileModal = memo(
                 onSuccess();
                 modalsModel.popModal();
             } catch (err) {
-                console.log("Error renaming file:", err);
+                log.error("Error renaming file", err instanceof Error ? err : new Error(String(err)));
                 setError(err instanceof Error ? err.message : String(err));
             } finally {
                 setIsRenaming(false);
@@ -124,7 +124,7 @@ const DeleteFileModal = memo(
                 onSuccess();
                 modalsModel.popModal();
             } catch (err) {
-                console.log("Error deleting file:", err);
+                log.error("Error deleting file", err instanceof Error ? err : new Error(String(err)));
                 setError(err instanceof Error ? err.message : String(err));
             } finally {
                 setIsDeleting(false);
@@ -252,7 +252,7 @@ const BuilderFilesTab = memo(() => {
 
             await loadFiles();
         } catch (err) {
-            console.error("Error uploading file:", err);
+            log.error("Error uploading file", err instanceof Error ? err : new Error(String(err)));
             setError(err instanceof Error ? err.message : String(err));
         } finally {
             setLoading(false);

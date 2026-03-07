@@ -4,6 +4,9 @@
 import { AIPanel } from "@/app/aipanel/aipanel";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Builder:Workspace");
 import { BuilderAppPanel } from "@/builder/builder-apppanel";
 import { BuilderBuildPanel } from "@/builder/builder-buildpanel";
 import { BuilderFocusManager } from "@/builder/store/builder-focusmanager";
@@ -45,7 +48,7 @@ const BuilderWorkspace = memo(() => {
                     setLayout(DefaultLayoutPercentages);
                 }
             } catch (error) {
-                console.error("Failed to load builder layout:", error);
+                log.error("Failed to load builder layout", error instanceof Error ? error : new Error(String(error)));
                 setLayout(DefaultLayoutPercentages);
             } finally {
                 setIsLoading(false);
@@ -65,7 +68,7 @@ const BuilderWorkspace = memo(() => {
                     "builder:layout": newLayout,
                 },
             }).catch((error) => {
-                console.error("Failed to save builder layout:", error);
+                log.error("Failed to save builder layout", error instanceof Error ? error : new Error(String(error)));
             });
         }),
         [builderId]
