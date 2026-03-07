@@ -8,6 +8,7 @@ import { globalStore } from "@/app/store/jotaiStore";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { AppearanceVisualSettings } from "@/app/view/waveconfig/appearancevisual";
+import { PromptContent } from "@/app/view/waveconfig/promptcontent";
 import { SecretsContent } from "@/app/view/waveconfig/secretscontent";
 import { WaveConfigView } from "@/app/view/waveconfig/waveconfig";
 import { isWindows } from "@/util/platformutil";
@@ -106,6 +107,15 @@ const configFiles: ConfigFile[] = [
         validator: validateWaveAiJson,
         hasJsonView: true,
         // visualComponent: WaveAIVisualContent,
+    },
+    {
+        name: "AI System Prompt",
+        path: "ai-system-prompt.txt",
+        language: "markdown",
+        description: "Customize AI behavior and instructions",
+        docsUrl: "https://docs.waveterm.dev/ai-system-prompt",
+        hasJsonView: false,
+        visualComponent: PromptContent,
     },
     {
         name: "Tab Backgrounds",
