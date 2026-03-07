@@ -41,23 +41,16 @@ export const AIPanelHeader = memo(() => {
                                     model.focusInput();
                                 }, 0);
                             }}
-                            className={`relative inline-flex h-6 w-14 items-center rounded-full transition-colors cursor-pointer ${
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
                                 widgetAccess ? "bg-accent-600" : "bg-panel"
                             }`}
                             title={`Widget Access ${widgetAccess ? "ON" : "OFF"}`}
                         >
                             <span
                                 className={`absolute inline-block h-4 w-4 transform rounded-full bg-background transition-transform ${
-                                    widgetAccess ? "translate-x-8" : "translate-x-1"
+                                    widgetAccess ? "translate-x-6" : "translate-x-1"
                                 }`}
                             />
-                            <span
-                                className={`relative z-10 text-xs text-primary transition-all ${
-                                    widgetAccess ? "ml-2.5 mr-6 text-left" : "ml-6 mr-1 text-right"
-                                }`}
-                            >
-                                {widgetAccess ? "ON" : "OFF"}
-                            </span>
                         </button>
                     </div>
                 )}
