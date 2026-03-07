@@ -37,7 +37,7 @@ function IJsonHtmlTag({ node }: { node: IJsonNode }) {
         for (let [key, val] of Object.entries(props)) {
             if (key.startsWith("on")) {
                 divProps[key] = (e: any) => {
-                    console.log("handler", key, val);
+                    log.debug("handler", { key, val });
                 };
             } else {
                 divProps[key] = val;

@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { sortByDisplayOrder } from "@/util/util";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:AIPanel:Utils");
 
 const TextFileLimit = 200 * 1024; // 200KB
 const PdfLimit = 5 * 1024 * 1024; // 5MB
@@ -410,14 +413,17 @@ export const resizeImage = async (file: File): Promise<File> => {
                             const webpFile = new File([blob], file.name.replace(/\.[^.]+$/, ".webp"), {
                                 type: "image/webp",
                             });
-                            console.log(
-                                `Image resized (no dimension change): ${file.name} - Original: ${formatFileSize(file.size)}, WebP: ${formatFileSize(blob.size)}`
-                            );
+                            log.debug("Image resized (no dimension change)", { 
+                                fileName: file.name, 
+                                originalSize: formatFileSize(file.size), 
+                                webpSize: formatFileSize(blob.size) 
+                            });
                             resolve(webpFile);
                         } else {
-                            console.log(
-                                `Image kept original (WebP not smaller): ${file.name} - ${formatFileSize(file.size)}`
-                            );
+                            log.debug("Image kept original (WebP not smaller)", { 
+                                fileName: file.name, 
+                                size: formatFileSize(file.size) 
+                            });
                             resolve(file);
                         }
                     },
@@ -450,14 +456,20 @@ export const resizeImage = async (file: File): Promise<File> => {
                         const webpFile = new File([blob], file.name.replace(/\.[^.]+$/, ".webp"), {
                             type: "image/webp",
                         });
-                        console.log(
-                            `Image resized: ${file.name} (${img.width}x${img.height} → ${width}x${height}) - Original: ${formatFileSize(file.size)}, WebP: ${formatFileSize(blob.size)}`
-                        );
+                        log.debug("Image resized", { 
+                            fileName: file.name, 
+                            originalDimensions: `${img.width}x${img.height}`, 
+                            newDimensions: `${width}x${height}`, 
+                            originalSize: formatFileSize(file.size), 
+                            webpSize: formatFileSize(blob.size) 
+                        });
                         resolve(webpFile);
                     } else {
-                        console.log(
-                            `Image kept original (WebP not smaller): ${file.name} (${img.width}x${img.height} → ${width}x${height}) - ${formatFileSize(file.size)}`
-                        );
+                        log.debug("Image kept original (WebP not smaller)", { 
+                            fileName: file.name, 
+                            dimensions: `${img.width}x${img.height} → ${width}x${height}`, 
+                            size: formatFileSize(file.size) 
+                        });
                         resolve(file);
                     }
                 },

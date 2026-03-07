@@ -164,7 +164,7 @@ class SysinfoViewModel implements ViewModel {
                 }
                 set(this.dataAtom, newDataWithGaps);
             } catch (e) {
-                console.log("Error adding data to sysinfo", e);
+                log.error("Error adding data to sysinfo", e instanceof Error ? e : new Error(String(e)));
             }
         });
         this.addContinuousDataAtom = jotai.atom(null, (get, set, newPoint) => {
@@ -177,7 +177,7 @@ class SysinfoViewModel implements ViewModel {
                 const newData = data.filter((dataItem) => dataItem.ts >= cutoffTs);
                 set(this.dataAtom, newData);
             } catch (e) {
-                console.log("Error adding data to sysinfo", e);
+                log.error("Error adding data to sysinfo", e instanceof Error ? e : new Error(String(e)));
             }
         });
         this.plotMetaAtom = jotai.atom(new Map(Object.entries(DefaultPlotMeta)));
@@ -268,7 +268,7 @@ class SysinfoViewModel implements ViewModel {
             //newData.splice(newData.length - initialDataItems.length, initialDataItems.length, ...initialDataItems);
             globalStore.set(this.addInitialDataAtom, initialDataItems);
         } catch (e) {
-            console.log("Error loading initial data for sysinfo", e);
+            log.error("Error loading initial data for sysinfo", e instanceof Error ? e : new Error(String(e)));
         } finally {
             globalStore.set(this.loadingAtom, false);
         }
@@ -378,7 +378,7 @@ function SysinfoView({ model, blockId }: SysinfoViewProps) {
                 }
             },
         });
-        console.log("subscribe to sysinfo", connName);
+        log.debug("subscribe to sysinfo", { connName });
         return () => {
             unsubFn();
         };

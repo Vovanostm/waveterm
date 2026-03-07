@@ -34,7 +34,7 @@ let webviewPreloadUrl = null;
 function getWebviewPreloadUrl() {
     if (webviewPreloadUrl == null) {
         webviewPreloadUrl = getApi().getWebviewPreload();
-        console.log("webviewPreloadUrl", webviewPreloadUrl);
+        log.debug("webviewPreloadUrl", { webviewPreloadUrl });
     }
     if (webviewPreloadUrl == null) {
         return null;
@@ -195,7 +195,7 @@ export class WebViewModel implements ViewModel {
                 icon: "arrow-up-right-from-square",
                 title: "Open in External Browser",
                 click: () => {
-                    console.log("open external", url);
+                    log.debug("open external", { url });
                     if (url != null && url != "") {
                         const externalUrl = this.modifyExternalUrl?.(url) ?? url;
                         return getApi().openExternal(externalUrl);
@@ -267,7 +267,7 @@ export class WebViewModel implements ViewModel {
             globalStore.set(this.mediaMuted, newMutedVal);
             this.webviewRef.current?.setAudioMuted(newMutedVal);
         } catch (e) {
-            console.error("Failed to change mute value", e);
+            log.error("Failed to change mute value", e instanceof Error ? e : new Error(String(e)));
         }
     }
 
@@ -330,7 +330,7 @@ export class WebViewModel implements ViewModel {
                 }
             }
         } catch (e) {
-            console.warn("handleRefresh catch", e);
+            log.warn("handleRefresh catch", { error: String(e) });
         }
     }
 
@@ -417,7 +417,7 @@ export class WebViewModel implements ViewModel {
         const defaultSearchAtom = getSettingsKeyAtom("web:defaultsearch");
         const searchTemplate = globalStore.get(defaultSearchAtom);
         const nextUrl = this.ensureUrlScheme(newUrl, searchTemplate);
-        console.log("webview loadUrl", reason, nextUrl, "cur=", this.webviewRef.current.getURL());
+        log.debug("webview loadUrl", { reason, nextUrl, currentUrl: this.webviewRef.current.getURL() });
         if (!this.webviewRef.current) {
             return;
         }
@@ -439,7 +439,7 @@ export class WebViewModel implements ViewModel {
         const defaultSearchAtom = getSettingsKeyAtom("web:defaultsearch");
         const searchTemplate = globalStore.get(defaultSearchAtom);
         const nextUrl = this.ensureUrlScheme(newUrl, searchTemplate);
-        console.log("webview loadUrlPromise", reason, nextUrl, "cur=", this.webviewRef.current?.getURL());
+        log.debug("webview loadUrlPromise", { reason, nextUrl, currentUrl: this.webviewRef.current?.getURL() });
 
         if (!this.webviewRef.current) {
             return Promise.reject(new Error("WebView ref not available"));
@@ -493,9 +493,9 @@ export class WebViewModel implements ViewModel {
     }
 
     giveFocus(): boolean {
-        console.log("webview giveFocus");
+        log.debug("webview giveFocus");
         if (this.searchAtoms && globalStore.get(this.searchAtoms.isOpen)) {
-            console.log("search is open, not giving focus");
+            log.debug("search is open, not giving focus");
             return true;
         }
         const ctrlShiftState = globalStore.get(getSimpleControlShiftAtom());
@@ -528,7 +528,7 @@ export class WebViewModel implements ViewModel {
         try {
             this.webviewRef.current?.clearHistory();
         } catch (e) {
-            console.error("Failed to clear history", e);
+            log.error("Failed to clear history", e instanceof Error ? e : new Error(String(e)));
         }
     }
 
@@ -539,7 +539,7 @@ export class WebViewModel implements ViewModel {
                 await getApi().clearWebviewStorage(webContentsId);
             }
         } catch (e) {
-            console.error("Failed to clear cookies and storage", e);
+            log.error("Failed to clear cookies and storage", e instanceof Error ? e : new Error(String(e)));
         }
     }
 
@@ -840,7 +840,7 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 model.webviewRef.current?.stopFindInPage("clearSelection");
             }
         } catch (e) {
-            console.error("Failed to search", e);
+            log.error("Failed to search", e instanceof Error ? e : new Error(String(e)));
         }
     }, []);
     searchProps.onNext = useCallback(() => {
@@ -848,10 +848,10 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
             return;
         }
         try {
-            console.log("search next", searchVal);
+            log.debug("search next", { searchVal });
             model.webviewRef.current?.findInPage(searchVal, { findNext: false, forward: true });
         } catch (e) {
-            console.error("Failed to search next", e);
+            log.error("Failed to search next", e instanceof Error ? e : new Error(String(e)));
         }
     }, [searchVal]);
     searchProps.onPrev = useCallback(() => {
@@ -859,15 +859,15 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
             return;
         }
         try {
-            console.log("search prev", searchVal);
+            log.debug("search prev", { searchVal });
             model.webviewRef.current?.findInPage(searchVal, { findNext: false, forward: false });
         } catch (e) {
-            console.error("Failed to search prev", e);
+            log.error("Failed to search prev", e instanceof Error ? e : new Error(String(e)));
         }
     }, [searchVal]);
     const onFoundInPage = useCallback((event: any) => {
         const result = event.result;
-        console.log("found in page", result);
+        log.debug("found in page", { result });
         if (!result) {
             return;
         }
@@ -904,7 +904,7 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 })
                 .catch((e) => {
                     webview.style.backgroundColor = "black"; // Dark mode background
-                    console.log("Error getting color scheme, defaulting to dark", e);
+                    log.warn("Error getting color scheme, defaulting to dark", { error: String(e) });
                 });
         }, 100);
     }
@@ -928,7 +928,7 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 }
             }
         } catch (e) {
-            console.error("Failed to get webcontentsid / setzoomlevel (webview)", e);
+            log.error("Failed to get webcontentsid / setzoomlevel (webview)", e instanceof Error ? e : new Error(String(e)));
         }
     }, [model.webviewRef.current, domReady, zoomFactor]);
 
@@ -992,10 +992,10 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
         };
         const failLoadHandler = (e: any) => {
             if (e.errorCode === -3) {
-                console.warn("Suppressed ERR_ABORTED error", e);
+                log.debug("Suppressed ERR_ABORTED error", { error: String(e) });
             } else {
                 const errorMessage = `Failed to load ${e.validatedURL}: ${e.errorDescription}`;
-                console.error(errorMessage);
+                log.error(errorMessage);
                 setErrorText(errorMessage);
                 if (onFailLoad) {
                     const curUrl = model.webviewRef.current.getURL();
