@@ -5,7 +5,10 @@ import { setWpsRpcClient, wpsReconnectHandler } from "@/app/store/wps";
 import { WshClient } from "@/app/store/wshclient";
 import { WshRouter } from "@/app/store/wshrouter";
 import { getWSServerEndpoint } from "@/util/endpoints";
+import { createLogger } from "@/util/logger-factory";
 import { addWSReconnectHandler, ElectronOverrideOpts, globalWS, initGlobalWS } from "./ws";
+
+const log = createLogger("WAVE:Store:WSHRpcUtil");
 
 let DefaultRouter: WshRouter;
 
@@ -97,13 +100,13 @@ async function consumeGenerator(gen: AsyncGenerator<any, any, any>) {
     let idx = 0;
     try {
         for await (const msg of gen) {
-            console.log("gen", idx, msg);
+            log.debug("Generator message", { idx, msg });
             idx++;
         }
         const result = await gen.return(undefined);
-        console.log("gen done", result.value);
+        log.debug("Generator done", { result: result.value });
     } catch (e) {
-        console.log("gen error", e);
+        log.error("Generator error", e instanceof Error ? e : new Error(String(e)));
     }
 }
 

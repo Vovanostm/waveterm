@@ -6,9 +6,12 @@ import { getApi, getBlockComponentModel, getConnStatusAtom, globalStore, WOS } f
 import type { TermViewModel } from "@/app/view/term/term-model";
 import { WorkspaceLayoutModel } from "@/app/workspace/workspace-layout-model";
 import { getLayoutModelForStaticTab } from "@/layout/index";
+import { createLogger } from "@/util/logger-factory";
 import { base64ToArrayBuffer } from "@/util/util";
 import { RpcResponseHelper, WshClient } from "./wshclient";
 import { RpcApi } from "./wshclientapi";
+
+const log = createLogger("WAVE:Store:TabRpcClient");
 
 export class TabClient extends WshClient {
     constructor(routeId: string) {
@@ -168,7 +171,7 @@ export class TabClient extends WshClient {
                     }
                 }
             } catch (e) {
-                console.log("error getting term-specific data", e);
+                log.error("Error getting term-specific data", e instanceof Error ? e : new Error(String(e)));
             }
         }
 

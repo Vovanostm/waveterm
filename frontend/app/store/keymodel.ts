@@ -24,9 +24,12 @@ import { getActiveTabModel } from "@/app/store/tab-model";
 import { WorkspaceLayoutModel } from "@/app/workspace/workspace-layout-model";
 import { deleteLayoutModelForTab, getLayoutModelForStaticTab, NavigateDirection } from "@/layout/index";
 import * as keyutil from "@/util/keyutil";
+import { createLogger } from "@/util/logger-factory";
 import { isWindows } from "@/util/platformutil";
 import { CHORD_TIMEOUT } from "@/util/sharedconst";
 import { fireAndForget } from "@/util/util";
+
+const log = createLogger("WAVE:Store:KeyModel");
 import * as jotai from "jotai";
 import { modalsModel } from "./modalmodel";
 import { isBuilderWindow, isTabWindow } from "./windowtype";
@@ -140,7 +143,7 @@ function simpleCloseStaticTab() {
             }
         })
         .catch((e) => {
-            console.log("error closing tab", e);
+            log.error("Error closing tab", e instanceof Error ? e : new Error(String(e)));
         });
 }
 
@@ -281,7 +284,7 @@ function getAllTabs(ws: Workspace): string[] {
 }
 
 function switchTabAbs(index: number) {
-    console.log("switchTabAbs", index);
+    log.debug("switchTabAbs", { index });
     const ws = globalStore.get(atoms.workspace);
     const newTabIdx = index - 1;
     const tabids = getAllTabs(ws);
@@ -293,7 +296,7 @@ function switchTabAbs(index: number) {
 }
 
 function switchTab(offset: number) {
-    console.log("switchTab", offset);
+    log.debug("switchTab", { offset });
     const ws = globalStore.get(atoms.workspace);
     const curTabId = globalStore.get(atoms.staticTabId);
     let tabIdx = -1;
@@ -423,7 +426,7 @@ function appHandleKeyDown(waveEvent: WaveKeyboardEvent): boolean {
     }
     lastHandledEvent = nativeEvent;
     if (activeChord) {
-        console.log("handle activeChord", activeChord);
+        log.debug("handle activeChord", { activeChord });
         // If we're in chord mode, look for the second key.
         const chordBindings = globalChordMap.get(activeChord);
         const [, handler] = checkKeyMap(waveEvent, chordBindings);

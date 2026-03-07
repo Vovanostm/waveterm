@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { atom, Atom, PrimitiveAtom } from "jotai";
+import { createLogger } from "@/util/logger-factory";
 import { globalStore } from "./jotaiStore";
 import { setWaveWindowType } from "./windowtype";
 import * as WOS from "./wos";
+
+const log = createLogger("WAVE:Store:Atoms");
 
 let atoms!: GlobalAtomsType;
 const blockComponentModelMap = new Map<string, BlockComponentModel>();
@@ -31,7 +34,7 @@ function initGlobalAtoms(initOpts: GlobalInitOptions) {
             globalStore.set(isFullScreenAtom, isFullScreen);
         });
     } catch (e) {
-        console.log("failed to initialize isFullScreenAtom", e);
+        log.warn("Failed to initialize isFullScreenAtom", { error: String(e) });
     }
 
     const zoomFactorAtom = atom(1.0) as PrimitiveAtom<number>;
@@ -41,7 +44,7 @@ function initGlobalAtoms(initOpts: GlobalInitOptions) {
             globalStore.set(zoomFactorAtom, zoomFactor);
         });
     } catch (e) {
-        console.log("failed to initialize zoomFactorAtom", e);
+        log.warn("Failed to initialize zoomFactorAtom", { error: String(e) });
     }
 
     const workspaceAtom: Atom<Workspace> = atom((get) => {
@@ -78,7 +81,7 @@ function initGlobalAtoms(initOpts: GlobalInitOptions) {
             globalStore.set(updaterStatusAtom, status);
         });
     } catch (e) {
-        console.log("failed to initialize updaterStatusAtom", e);
+        log.warn("Failed to initialize updaterStatusAtom", { error: String(e) });
     }
 
     const reducedMotionSettingAtom = atom((get) => get(settingsAtom)?.["window:reducedmotion"]);

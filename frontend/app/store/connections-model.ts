@@ -3,9 +3,12 @@
 
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
 import { isWindows } from "@/util/platformutil";
 import { atom, type Atom, type PrimitiveAtom } from "jotai";
 import { globalStore } from "./jotaiStore";
+
+const log = createLogger("WAVE:Store:Connections");
 
 class ConnectionsModel {
     private static instance: ConnectionsModel;
@@ -38,7 +41,7 @@ class ConnectionsModel {
             const path = await RpcApi.FindGitBashCommand(TabRpcClient, rescan, { timeout: 2000 });
             globalStore.set(this.gitBashPathAtom, path);
         } catch (error) {
-            console.error("Failed to find git bash path:", error);
+            log.error("Failed to find git bash path", error instanceof Error ? error : new Error(String(error)));
             globalStore.set(this.gitBashPathAtom, "");
         }
     }

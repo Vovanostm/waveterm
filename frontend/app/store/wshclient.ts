@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { sendRpcCommand, sendRpcResponse } from "@/app/store/wshrpcutil-base";
+import { createLogger } from "@/util/logger-factory";
 import * as util from "@/util/util";
+
+const log = createLogger("WAVE:Store:WSHClient");
 
 const notFoundLogMap = new Map<string, boolean>();
 
@@ -116,7 +119,10 @@ class WshClient {
             if (!helper.done) {
                 helper.sendResponse({ error: e.message });
             } else {
-                console.log(`rpc-client[${this.routeId}] command[${msg.command}] error`, e.message);
+                log.error("RPC command error", e instanceof Error ? e : new Error(String(e)), { 
+                    routeId: this.routeId, 
+                    command: msg.command 
+                });
             }
         } finally {
             if (!helper.done) {
@@ -133,14 +139,14 @@ class WshClient {
             return;
         }
         if (msg.resid == null) {
-            console.log("rpc response missing resid", msg);
+            log.warn("RPC response missing resid", { msg });
             return;
         }
         const entry = this.openRpcs.get(msg.resid);
         if (entry == null) {
             if (!notFoundLogMap.has(msg.resid)) {
                 notFoundLogMap.set(msg.resid, true);
-                console.log("rpc response generator not found", msg);
+                log.warn("RPC response generator not found", { resid: msg.resid });
             }
             return;
         }
@@ -148,7 +154,7 @@ class WshClient {
     }
 
     async handle_message(helper: RpcResponseHelper, data: CommandMessageData): Promise<void> {
-        console.log(`rpc:message[${this.routeId}]`, data?.message);
+        log.debug("RPC message received", { routeId: this.routeId, message: data?.message });
     }
 
     async handle_default(helper: RpcResponseHelper, msg: RpcMessage): Promise<void> {

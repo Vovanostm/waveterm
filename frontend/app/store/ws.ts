@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { type WebSocket, newWebSocket } from "@/util/wsutil";
+import { createLogger } from "@/util/logger-factory";
 import debug from "debug";
 import { sprintf } from "sprintf-js";
+
+const log = createLogger("WAVE:Store:WS");
 
 const AuthKeyHeader = "X-AuthKey";
 
@@ -191,7 +194,7 @@ class WSControl {
             try {
                 this.messageCallback(eventData);
             } catch (e) {
-                console.log("[error] messageCallback", e);
+                log.error("messageCallback error", e instanceof Error ? e : new Error(String(e)));
             }
         }
     }
@@ -210,11 +213,11 @@ class WSControl {
         const msg = JSON.stringify(data);
         const byteSize = new Blob([msg]).size;
         if (byteSize > MaxWebSocketSendSize) {
-            console.log("ws message too large", byteSize, data.wscommand, msg.substring(0, 100));
+            log.warn("WebSocket message too large", { byteSize, command: data.wscommand, preview: msg.substring(0, 100) });
             return;
         }
         if (byteSize > WarnWebSocketSendSize) {
-            console.log("ws message large", byteSize, data.wscommand, msg.substring(0, 100));
+            log.debug("WebSocket message large", { byteSize, command: data.wscommand, preview: msg.substring(0, 100) });
         }
         this.wsConn.send(msg);
     }
