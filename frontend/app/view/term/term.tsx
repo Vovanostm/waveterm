@@ -24,9 +24,11 @@ import { TermStickers } from "./termsticker";
 import { TermThemeUpdater } from "./termtheme";
 import { computeTheme, normalizeCursorStyle } from "./termutil";
 import { TermWrap } from "./termwrap";
+import { createLogger } from "@/util/logger-factory";
 import "./xterm.css";
 
 const dlog = debug("wave:term");
+const log = createLogger("WAVE:View:Term");
 
 interface TerminalViewProps {
     blockId: string;
@@ -222,7 +224,7 @@ const TerminalView = ({ blockId, model }: ViewComponentProps<TermViewModel>) => 
         [regex, wholeWord, caseSensitive]
     );
     const handleSearchError = React.useCallback((e: Error) => {
-        console.warn("search error:", e);
+        log.warn("Search error", { error: String(e) });
     }, []);
     const executeSearch = React.useCallback(
         (searchText: string, direction: "next" | "previous") => {

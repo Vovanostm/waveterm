@@ -18,8 +18,11 @@ import {
 } from "@/store/global";
 import * as services from "@/store/services";
 import { PLATFORM, PlatformMacOS } from "@/util/platformutil";
+import { createLogger } from "@/util/logger-factory";
 import { base64ToArray, fireAndForget } from "@/util/util";
 import { SearchAddon } from "@xterm/addon-search";
+
+const log = createLogger("WAVE:View:Term:Wrap");
 import { SerializeAddon } from "@xterm/addon-serialize";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
@@ -189,7 +192,7 @@ export class TermWrap {
             );
             this.terminal.loadAddon(webglAddon);
             if (!loggedWebGL) {
-                console.log("loaded webgl!");
+                log.debug("WebGL renderer loaded");
                 loggedWebGL = true;
             }
         }
@@ -208,7 +211,7 @@ export class TermWrap {
                 if (params[0] === 3) {
                     this.lastClearScrollbackTs = Date.now();
                     if (this.inSyncTransaction) {
-                        console.log("[termwrap] repaint transaction starting");
+                        log.debug("Repaint transaction starting");
                         this.inRepaintTransaction = true;
                     }
                 }
@@ -233,7 +236,7 @@ export class TermWrap {
                     this.inRepaintTransaction = false;
                     if (wasRepaint && Date.now() - this.lastClearScrollbackTs <= MaxRepaintTransactionMs) {
                         setTimeout(() => {
-                            console.log("[termwrap] repaint transaction complete, scrolling to bottom");
+                            log.debug("Repaint transaction complete, scrolling to bottom");
                             this.terminal.scrollToBottom();
                         }, 20);
                     }
@@ -246,7 +249,7 @@ export class TermWrap {
                 if (!this.loaded) {
                     return true;
                 }
-                console.log("BEL received in terminal", this.blockId);
+                log.debug("BEL received in terminal", { blockId: this.blockId });
                 const bellSoundEnabled =
                     globalStore.get(getOverrideConfigAtom(this.blockId, "term:bellsound")) ?? false;
                 if (bellSoundEnabled) {
@@ -400,7 +403,7 @@ export class TermWrap {
             const lastCmd = rtInfo ? rtInfo["shell:lastcmd"] : null;
             globalStore.set(this.lastCommandAtom, lastCmd || null);
         } catch (e) {
-            console.log("Error loading runtime info:", e);
+            log.error("Error loading runtime info", e instanceof Error ? e : new Error(String(e)));
         }
 
         try {
@@ -463,7 +466,7 @@ export class TermWrap {
                 this.heldData.push(decodedData);
             }
         } else {
-            console.log("bad fileop for terminal", msg);
+            log.warn("Bad fileop for terminal", { msg });
             return;
         }
     }
@@ -508,7 +511,7 @@ export class TermWrap {
                     fileTermSize != null &&
                     (fileTermSize.rows != curTermSize.rows || fileTermSize.cols != curTermSize.cols)
                 ) {
-                    console.log("terminal restore size mismatch, temp resize", fileTermSize, curTermSize);
+                    log.debug("Terminal restore size mismatch, temp resize", { fileTermSize, curTermSize });
                     this.terminal.resize(fileTermSize.cols, fileTermSize.rows);
                     didResize = true;
                 }
@@ -519,9 +522,11 @@ export class TermWrap {
             }
         }
         const { data: mainData, fileInfo: mainFile } = await fetchWaveFile(zoneId, TermFileName, ptyOffset);
-        console.log(
-            `terminal loaded cachefile:${cacheData?.byteLength ?? 0} main:${mainData?.byteLength ?? 0} bytes, ${Date.now() - startTs}ms`
-        );
+        log.debug("Terminal loaded", { 
+            cacheFileBytes: cacheData?.byteLength ?? 0, 
+            mainBytes: mainData?.byteLength ?? 0, 
+            loadTimeMs: Date.now() - startTs 
+        });
         if (mainFile != null) {
             await this.doTerminalWrite(mainData, null);
         }
@@ -537,7 +542,7 @@ export class TermWrap {
                 rtopts: rtOpts,
             });
         } catch (e) {
-            console.log(`error controller resync (${reason})`, this.blockId, e);
+            log.error(`Error controller resync (${reason})`, e instanceof Error ? e : new Error(String(e)), { blockId: this.blockId });
         }
     }
 
@@ -564,9 +569,12 @@ export class TermWrap {
         this.setAtBottom(atBottom);
         const delta = this.viewportScrollTop - scrollTop;
         if (isDev() && delta >= 500) {
-            console.log(
-                `[termwrap] large-scroll blockId=${this.blockId} delta=${Math.round(delta)}px scrollTop=${scrollTop} wasNearBottom=${atBottom}`
-            );
+            log.debug("Large scroll detected", { 
+                blockId: this.blockId, 
+                delta: Math.round(delta), 
+                scrollTop, 
+                wasNearBottom: atBottom 
+            });
         }
         this.viewportScrollTop = scrollTop;
     }
@@ -581,14 +589,11 @@ export class TermWrap {
         this.fitAddon.fit();
         if (oldRows !== this.terminal.rows || oldCols !== this.terminal.cols) {
             const termSize: TermSize = { rows: this.terminal.rows, cols: this.terminal.cols };
-            console.log(
-                "[termwrap] resize",
-                `${oldRows}x${oldCols}`,
-                "->",
-                `${this.terminal.rows}x${this.terminal.cols}`,
-                "atBottom:",
-                atBottom
-            );
+            log.debug("Terminal resize", { 
+                oldSize: `${oldRows}x${oldCols}`, 
+                newSize: `${this.terminal.rows}x${this.terminal.cols}`, 
+                atBottom 
+            });
             RpcApi.ControllerInputCommand(TabRpcClient, { blockid: this.blockId, termsize: termSize });
         }
         dlog("resize", `${this.terminal.rows}x${this.terminal.cols}`, `${oldRows}x${oldCols}`, this.hasResized);
@@ -598,7 +603,7 @@ export class TermWrap {
         }
         if (atBottom) {
             setTimeout(() => {
-                console.log("[termwrap] resize scroll-to-bottom");
+                log.debug("Resize scroll-to-bottom");
                 this.cachedAtBottomForResize = null;
                 this.terminal.scrollToBottom();
                 this.setAtBottom(true);
@@ -612,7 +617,11 @@ export class TermWrap {
         }
         const serializedOutput = this.serializeAddon.serialize();
         const termSize: TermSize = { rows: this.terminal.rows, cols: this.terminal.cols };
-        console.log("idle timeout term", this.dataBytesProcessed, serializedOutput.length, termSize);
+        log.debug("Idle timeout term", { 
+            dataBytesProcessed: this.dataBytesProcessed, 
+            outputLength: serializedOutput.length, 
+            termSize 
+        });
         fireAndForget(() =>
             services.BlockService.SaveTerminalState(this.blockId, serializedOutput, "full", this.ptyOffset, termSize)
         );
@@ -650,7 +659,7 @@ export class TermWrap {
                 }
             }
         } catch (err) {
-            console.error("Paste error:", err);
+            log.error("Paste error", err instanceof Error ? err : new Error(String(err)));
         } finally {
             setTimeout(() => {
                 this.pasteActive = false;

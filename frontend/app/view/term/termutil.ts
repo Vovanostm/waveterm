@@ -7,6 +7,9 @@
 export const DefaultTermTheme = "default-dark";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:View:Term:Util");
 import * as TermTypes from "@xterm/xterm";
 import base64 from "base64-js";
 import { colord } from "colord";
@@ -319,7 +322,7 @@ export async function extractAllClipboardData(e?: ClipboardEvent): Promise<Array
         }
         return results;
     } catch (err) {
-        console.error("Clipboard read error:", err);
+        log.error("Clipboard read error", err instanceof Error ? err : new Error(String(err)));
         // Final fallback: simple text paste
         if (e?.clipboardData) {
             const text = e.clipboardData.getData("text/plain");

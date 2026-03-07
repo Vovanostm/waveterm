@@ -5,11 +5,13 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { getApi, getBlockMetaKeyAtom, getBlockTermDurableAtom, globalStore, recordTEvent, WOS } from "@/store/global";
 import * as services from "@/store/services";
+import { createLogger } from "@/util/logger-factory";
 import { base64ToString, fireAndForget, isSshConnName, isWslConnName } from "@/util/util";
 import debug from "debug";
 import type { TermWrap } from "./termwrap";
 
 const dlog = debug("wave:termwrap");
+const log = createLogger("WAVE:View:Term:OscHandlers");
 
 const Osc52MaxDecodedSize = 75 * 1024; // max clipboard size for OSC 52 (matches common terminal implementations)
 const Osc52MaxRawLength = 128 * 1024; // includes selector + base64 + whitespace (rough check)
@@ -96,7 +98,7 @@ function handleShellIntegrationCommandStart(
                 globalStore.set(termWrap.lastCommandAtom, decodedCmd);
                 checkCommandForTelemetry(decodedCmd);
             } catch (e) {
-                console.error("Error decoding cmd64:", e);
+                log.error("Error decoding cmd64", e instanceof Error ? e : new Error(String(e)));
                 rtInfo["shell:lastcmd"] = null;
                 globalStore.set(termWrap.lastCommandAtom, null);
             }
@@ -116,21 +118,21 @@ export function handleOsc52Command(data: string, blockId: string, loaded: boolea
     }
     const isBlockFocused = termWrap.nodeModel ? globalStore.get(termWrap.nodeModel.isFocused) : false;
     if (!document.hasFocus() || !isBlockFocused) {
-        console.log("OSC 52: rejected, window or block not focused");
+        log.debug("OSC 52: rejected, window or block not focused");
         return true;
     }
     if (!data || data.length === 0) {
-        console.log("OSC 52: empty data received");
+        log.debug("OSC 52: empty data received");
         return true;
     }
     if (data.length > Osc52MaxRawLength) {
-        console.log("OSC 52: raw data too large", data.length);
+        log.warn("OSC 52: raw data too large", { dataLength: data.length });
         return true;
     }
 
     const semicolonIndex = data.indexOf(";");
     if (semicolonIndex === -1) {
-        console.log("OSC 52: invalid format (no semicolon)", data.substring(0, 50));
+        log.warn("OSC 52: invalid format (no semicolon)", { preview: data.substring(0, 50) });
         return true;
     }
 
@@ -139,7 +141,7 @@ export function handleOsc52Command(data: string, blockId: string, loaded: boolea
 
     // clipboard query ("?") is not supported for security (prevents clipboard theft)
     if (base64Data === "?") {
-        console.log("OSC 52: clipboard query not supported");
+        log.debug("OSC 52: clipboard query not supported");
         return true;
     }
 
@@ -148,13 +150,13 @@ export function handleOsc52Command(data: string, blockId: string, loaded: boolea
     }
 
     if (clipboardSelection.length > 10) {
-        console.log("OSC 52: clipboard selection too long", clipboardSelection);
+        log.warn("OSC 52: clipboard selection too long", { clipboardSelection });
         return true;
     }
 
     const estimatedDecodedSize = Math.ceil(base64Data.length * 0.75);
     if (estimatedDecodedSize > Osc52MaxDecodedSize) {
-        console.log("OSC 52: data too large", estimatedDecodedSize, "bytes");
+        log.warn("OSC 52: data too large", { estimatedDecodedSize, unit: "bytes" });
         return true;
     }
 
@@ -166,7 +168,7 @@ export function handleOsc52Command(data: string, blockId: string, loaded: boolea
         // validate actual decoded size (base64 estimate can be off for multi-byte UTF-8)
         const actualByteSize = new TextEncoder().encode(decodedText).length;
         if (actualByteSize > Osc52MaxDecodedSize) {
-            console.log("OSC 52: decoded text too large", actualByteSize, "bytes");
+            log.warn("OSC 52: decoded text too large", { actualByteSize, unit: "bytes" });
             return true;
         }
 
@@ -175,11 +177,11 @@ export function handleOsc52Command(data: string, blockId: string, loaded: boolea
                 await navigator.clipboard.writeText(decodedText);
                 dlog("OSC 52: copied", decodedText.length, "characters to clipboard");
             } catch (err) {
-                console.error("OSC 52: clipboard write failed:", err);
+                log.error("OSC 52: clipboard write failed", err instanceof Error ? err : new Error(String(err)));
             }
         });
     } catch (e) {
-        console.error("OSC 52: base64 decode error:", e);
+        log.error("OSC 52: base64 decode error", e instanceof Error ? e : new Error(String(e)));
     }
 
     return true;
@@ -192,11 +194,11 @@ export function handleOsc7Command(data: string, blockId: string, loaded: boolean
         return true;
     }
     if (data == null || data.length == 0) {
-        console.log("Invalid OSC 7 command received (empty)");
+        log.warn("Invalid OSC 7 command received (empty)");
         return true;
     }
     if (data.length > 1024) {
-        console.log("Invalid OSC 7, data length too long", data.length);
+        log.warn("Invalid OSC 7, data length too long", { dataLength: data.length });
         return true;
     }
 
@@ -204,7 +206,7 @@ export function handleOsc7Command(data: string, blockId: string, loaded: boolean
     try {
         const url = new URL(data);
         if (url.protocol !== "file:") {
-            console.log("Invalid OSC 7 command received (non-file protocol)", data);
+            log.warn("Invalid OSC 7 command received (non-file protocol)", { data });
             return true;
         }
         pathPart = decodeURIComponent(url.pathname);
@@ -226,7 +228,7 @@ export function handleOsc7Command(data: string, blockId: string, loaded: boolean
             pathPart = pathPart.substring(1);
         }
     } catch (e) {
-        console.log("Invalid OSC 7 command received (parse error)", data, e);
+        log.warn("Invalid OSC 7 command received (parse error)", { data, error: String(e) });
         return true;
     }
 
@@ -242,7 +244,7 @@ export function handleOsc7Command(data: string, blockId: string, loaded: boolean
                 data: rtInfo,
             };
             await RpcApi.SetRTInfoCommand(TabRpcClient, rtInfoData).catch((e) =>
-                console.log("error setting RT info", e)
+                log.error("Error setting RT info", e instanceof Error ? e : new Error(String(e)));
             );
         });
     }, 0);
@@ -266,7 +268,7 @@ export function handleOsc16162Command(data: string, blockId: string, loaded: boo
         try {
             parsedData = JSON.parse(jsonDataStr);
         } catch (e) {
-            console.error("Error parsing OSC 16162 JSON data:", e);
+            log.error("Error parsing OSC 16162 JSON data", e instanceof Error ? e : new Error(String(e)));
         }
     }
 
@@ -340,7 +342,7 @@ export function handleOsc16162Command(data: string, blockId: string, loaded: boo
                     data: rtInfo,
                 };
                 await RpcApi.SetRTInfoCommand(TabRpcClient, rtInfoData).catch((e) =>
-                    console.log("error setting RT info (OSC 16162)", e)
+                    log.error("Error setting RT info (OSC 16162)", e instanceof Error ? e : new Error(String(e)));
                 );
             });
         }, 0);

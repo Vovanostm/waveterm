@@ -15,6 +15,9 @@ import { TerminalView } from "@/app/view/term/term";
 import { TermWshClient } from "@/app/view/term/term-wsh";
 import { VDomModel } from "@/app/view/vdom/vdom-model";
 import { WorkspaceLayoutModel } from "@/app/workspace/workspace-layout-model";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:View:Term:Model");
 import {
     atoms,
     createBlock,
@@ -426,7 +429,7 @@ export class TermViewModel implements ViewModel {
                 this.handleBlockJobStatusUpdate(status);
             })
             .catch((error) => {
-                console.log("error getting initial block job status", error);
+                log.error("Error getting initial block job status", error instanceof Error ? error : new Error(String(error)));
             });
         this.blockJobStatusUnsubFn = waveEventSubscribeSingle({
             eventType: "block:jobstatus",
@@ -604,7 +607,7 @@ export class TermViewModel implements ViewModel {
 
     giveFocus(): boolean {
         if (this.searchAtoms && globalStore.get(this.searchAtoms.isOpen)) {
-            console.log("search is open, not giving focus");
+            log.debug("Search is open, not giving focus");
             return true;
         }
         let termMode = globalStore.get(this.termMode);
@@ -998,10 +1001,10 @@ export class TermViewModel implements ViewModel {
                             try {
                                 const success = await getApi().saveTextFile("session.log", content);
                                 if (!success) {
-                                    console.log("Save scrollback cancelled by user");
+                                    log.info("Save scrollback cancelled by user");
                                 }
                             } catch (error) {
-                                console.error("Failed to save scrollback:", error);
+                                log.error("Failed to save scrollback", error instanceof Error ? error : new Error(String(error)));
                                 const errorMessage = error?.message || "An unknown error occurred";
                                 modalsModel.pushModal("MessageModal", {
                                     children: `Failed to save session scrollback: ${errorMessage}`,
