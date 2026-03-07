@@ -376,7 +376,7 @@ function WaveStyle({ src, model, onMount }: { src: string; model: VDomModel; onM
             try {
                 const response = await fetch(src);
                 if (!response.ok) {
-                    console.error(`Failed to load CSS from ${src}`);
+                    log.error("Failed to load CSS", undefined, { src });
                     return;
                 }
                 const cssText = await response.text();
@@ -386,10 +386,10 @@ function WaveStyle({ src, model, onMount }: { src: string; model: VDomModel; onM
                     setStyleContent(sanitizedCss);
                 } else {
                     onMount?.();
-                    console.error("Failed to sanitize CSS");
+                    log.error("Failed to sanitize CSS");
                 }
             } catch (error) {
-                console.error("Error fetching CSS:", error);
+                log.error("Error fetching CSS", error instanceof Error ? error : new Error(String(error)));
                 onMount?.();
             }
         }

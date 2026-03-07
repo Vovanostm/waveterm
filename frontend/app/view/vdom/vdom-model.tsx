@@ -6,6 +6,9 @@ import type { TabModel } from "@/app/store/tab-model";
 import { getBlockMetaKeyAtom, globalStore, WOS } from "@/app/store/global";
 import { makeORef } from "@/app/store/wos";
 import { waveEventSubscribeSingle } from "@/app/store/wps";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:View:VDom:Model");
 import { RpcResponseHelper, WshClient } from "@/app/store/wshclient";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { makeFeBlockRouteId } from "@/app/store/wshrouter";
@@ -369,7 +372,7 @@ export class VDomModel {
         }
         const backendRoute = globalStore.get(this.backendRoute);
         if (backendRoute == null) {
-            console.log("vdom-model", "no backend route");
+            log.debug("No backend route");
             return;
         }
         this.hasPendingRequest = true;
@@ -619,9 +622,9 @@ export class VDomModel {
         this.handleRefOperations(update, idMap);
         if (update.messages) {
             for (let message of update.messages) {
-                console.log("vdom-message", this.blockId, message.messagetype, message.message);
+                log.debug("VDom message", { blockId: this.blockId, messageType: message.messagetype, message: message.message });
                 if (message.stacktrace) {
-                    console.log("vdom-message-stacktrace", message.stacktrace);
+                    log.debug("VDom message stacktrace", { stacktrace: message.stacktrace });
                 }
             }
         }

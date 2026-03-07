@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { VDomModel } from "@/app/view/vdom/vdom-model";
+import { createLogger } from "@/util/logger-factory";
 import type { CssNode, List, ListItem } from "css-tree";
 import * as csstree from "css-tree";
+
+const log = createLogger("WAVE:View:VDom:Utils");
 
 const TextTag = "#text";
 
@@ -76,7 +79,7 @@ export function validateAndWrapCss(model: VDomModel, cssText: string, wrapperCla
         return `.${wrapperClassName} { ${sanitizedCss} }`;
     } catch (error) {
         // TODO better error handling
-        console.error("CSS processing error:", error);
+        log.error("CSS processing error", error instanceof Error ? error : new Error(String(error)));
         return null;
     }
 }
@@ -106,7 +109,7 @@ function cssTransformStyleValue(model: VDomModel, property: string, value: strin
 
         return csstree.generate(ast);
     } catch (error) {
-        console.error("Error processing style value:", error);
+        log.error("Error processing style value", error instanceof Error ? error : new Error(String(error)));
         return value;
     }
 }
@@ -175,7 +178,7 @@ export function restoreVDomElems(backendUpdate: VDomBackendUpdate) {
 export function mergeBackendUpdates(baseUpdate: VDomBackendUpdate, nextUpdate: VDomBackendUpdate) {
     // Verify the updates are from the same block/sequence
     if (baseUpdate.blockid !== nextUpdate.blockid || baseUpdate.ts !== nextUpdate.ts) {
-        console.error("Attempted to merge updates from different blocks or timestamps");
+        log.error("Attempted to merge updates from different blocks or timestamps");
         return;
     }
 
@@ -199,7 +202,7 @@ export function mergeBackendUpdates(baseUpdate: VDomBackendUpdate, nextUpdate: V
 export function applyCanvasOp(canvas: HTMLCanvasElement, canvasOp: VDomRefOperation, refStore: Map<string, any>) {
     const ctx = canvas.getContext("2d");
     if (!ctx) {
-        console.error("Canvas 2D context not available.");
+        log.error("Canvas 2D context not available");
         return;
     }
 
@@ -222,7 +225,7 @@ export function applyCanvasOp(canvas: HTMLCanvasElement, canvasOp: VDomRefOperat
             if (Array.isArray(arrayRef)) {
                 resolvedParams.push(...arrayRef); // Spread array elements
             } else {
-                console.error(`Reference ${refId} is not an array and cannot be spread.`);
+                log.error("Reference is not an array and cannot be spread", undefined, { refId });
             }
         } else {
             resolvedParams.push(param);
@@ -239,6 +242,6 @@ export function applyCanvasOp(canvas: HTMLCanvasElement, canvasOp: VDomRefOperat
     } else if (op in ctx) {
         (ctx as any)[op] = resolvedParams[0];
     } else {
-        console.error(`Unsupported canvas operation: ${op}`);
+        log.error("Unsupported canvas operation", undefined, { op });
     }
 }
