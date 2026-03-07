@@ -1,8 +1,11 @@
+import { createLogger } from '@/util/logger-factory';
 import { IThemeState } from '../types/theme-state';
 import { TTheme, TThemeMode } from '../types/theme';
 import { ThemeRegistry } from './theme-registry';
 import { ThemeApplier } from './theme-applier';
 import { ThemeAdapterRegistry } from './theme-adapter-registry';
+
+const log = createLogger('Theme:Manager');
 
 declare global {
   interface Window {
@@ -46,7 +49,7 @@ export class ThemeManager {
     const theme = this.registry.get(themeId);
     
     if (!theme) {
-      console.error(`Theme not found: ${themeId}`);
+      log.error('Theme not found', undefined, { themeId });
       return;
     }
 
@@ -54,7 +57,7 @@ export class ThemeManager {
       this.applier.apply(theme);
       this.adapterRegistry.applyAll(themeId);
     } catch (error) {
-      console.error(`Failed to apply theme ${themeId}:`, error);
+      log.error('Failed to apply theme', error instanceof Error ? error : new Error(String(error)), { themeId });
     }
   }
 

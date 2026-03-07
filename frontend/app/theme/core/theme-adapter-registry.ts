@@ -1,5 +1,8 @@
+import { createLogger } from '@/util/logger-factory';
 import { IThemeAdapter } from '../types/theme-adapter';
 import { TTheme } from '../types/theme';
+
+const log = createLogger('Theme:AdapterRegistry');
 
 export class ThemeAdapterRegistry {
   private adapters = new Map<string, IThemeAdapter>();
@@ -21,7 +24,10 @@ export class ThemeAdapterRegistry {
       try {
         adapter.apply(themeId);
       } catch (error) {
-        console.error(`Failed to apply theme to ${adapter.name}:`, error);
+        log.error('Failed to apply theme to adapter', error instanceof Error ? error : new Error(String(error)), { 
+          adapter: adapter.name,
+          themeId 
+        });
       }
     });
   }
