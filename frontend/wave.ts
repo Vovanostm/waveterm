@@ -32,8 +32,15 @@ import { activeTabIdAtom } from "@/store/tab-model";
 import * as WOS from "@/store/wos";
 import { loadFonts } from "@/util/fontutil";
 import { setKeyUtilPlatform } from "@/util/keyutil";
+import { createLogger } from "@/util/logger-factory";
+import { retryWithBackoff } from "@/util/util";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
+
+const log = createLogger("WAVE");
+const logConfig = createLogger("WAVE:Config");
+const logBuilder = createLogger("Builder");
+const logBuilderConfig = createLogger("Builder:Config");
 
 const platform = getApi().getPlatform();
 document.title = `Wave Terminal`;
@@ -50,7 +57,7 @@ let savedInitOpts: WaveInitOpts = null;
 (window as any).modalsModel = modalsModel;
 
 function updateZoomFactor(zoomFactor: number) {
-    console.log("update zoomfactor", zoomFactor);
+    log.debug("Update zoom factor", { zoomFactor });
     document.documentElement.style.setProperty("--zoomfactor", String(zoomFactor));
     document.documentElement.style.setProperty("--zoomfactor-inv", String(1 / zoomFactor));
 }
@@ -69,7 +76,7 @@ async function initBare() {
         updateZoomFactor(zoomFactor);
     });
     document.fonts.ready.then(() => {
-        console.log("Init Bare Done");
+        log.info("Init Bare Done");
         getApi().setWindowInitStatus("ready");
     });
 }
@@ -77,31 +84,30 @@ async function initBare() {
 document.addEventListener("DOMContentLoaded", initBare);
 
 async function initWaveWrap(initOpts: WaveInitOpts) {
-    console.log("[WAVE] 🚀 initWaveWrap called with:", initOpts);
+    log.info("initWaveWrap called", { initOpts });
     try {
         if (savedInitOpts) {
-            console.log("[WAVE] 🔄 Reinitializing Wave");
+            log.info("Reinitializing Wave");
             await reinitWave();
             return;
         }
         savedInitOpts = initOpts;
-        console.log("[WAVE] ⚙️ Starting first-time Wave initialization");
+        log.info("Starting first-time Wave initialization");
         await initWave(initOpts);
-        console.log("[WAVE] ✅ Wave initialization complete");
+        log.info("Wave initialization complete");
     } catch (e) {
-        console.error("[WAVE] ❌ Error in initWave:", e);
+        log.error("Error in initWave", e instanceof Error ? e : new Error(String(e)));
         getApi().sendLog("Error in initWave " + e.message + "\n" + e.stack);
-        console.error("Error in initWave", e);
     } finally {
         document.body.style.visibility = null;
         document.body.style.opacity = null;
         document.body.classList.remove("is-transparent");
-        console.log("[WAVE] 👁️ Body visibility restored");
+        log.info("Body visibility restored");
     }
 }
 
 async function reinitWave() {
-    console.log("Reinit Wave");
+    log.info("Reinit Wave");
     getApi().sendLog("Reinit Wave");
 
     // We use this hack to prevent a flicker of the previously-hovered tab when this view was last active.
@@ -146,7 +152,8 @@ function loadAllWorkspaceTabs(ws: Workspace) {
 }
 
 async function initWave(initOpts: WaveInitOpts) {
-    console.log("[WAVE] 📋 Step 1: Preparing initialization options");
+    log.time("init-wave");
+    log.debug("Step 1: Preparing initialization options");
     getApi().sendLog("Init Wave " + JSON.stringify(initOpts));
     const globalInitOpts: GlobalInitOptions = {
         tabId: initOpts.tabId,
@@ -156,92 +163,114 @@ async function initWave(initOpts: WaveInitOpts) {
         environment: "renderer",
         primaryTabStartup: initOpts.primaryTabStartup,
     };
-    console.log("[WAVE] 🔧 Global init options:", globalInitOpts);
+    log.debug("Global init options", { globalInitOpts });
     
-    console.log("[WAVE] 📋 Step 2: Setting active tab");
+    log.debug("Step 2: Setting active tab");
     globalStore.set(activeTabIdAtom, initOpts.tabId);
     
-    console.log("[WAVE] 📋 Step 3: Initializing GlobalModel");
+    log.debug("Step 3: Initializing GlobalModel");
     await GlobalModel.getInstance().initialize(globalInitOpts);
-    console.log("[WAVE] ✅ GlobalModel initialized");
+    log.info("GlobalModel initialized");
     
-    console.log("[WAVE] 📋 Step 4: Initializing global state");
+    log.debug("Step 4: Initializing global state");
     initGlobal(globalInitOpts);
     (window as any).globalAtoms = atoms;
-    console.log("[WAVE] ✅ Global state initialized");
+    log.info("Global state initialized");
 
-    console.log("[WAVE] 📋 Step 5: Initializing WebSocket RPC");
+    log.debug("Step 5: Initializing WebSocket RPC");
     const globalWS = initWshrpc(makeTabRouteId(initOpts.tabId));
     (window as any).globalWS = globalWS;
     (window as any).TabRpcClient = TabRpcClient;
-    console.log("[WAVE] ✅ WebSocket RPC initialized");
+    log.info("WebSocket RPC initialized");
     
-    console.log("[WAVE] 📋 Step 6: Loading connection status");
+    log.debug("Step 6: Loading connection status");
     await loadConnStatus();
     await loadTabIndicators();
     initGlobalWaveEventSubs(initOpts);
     subscribeToConnEvents();
-    console.log("[WAVE] ✅ Connection status and events initialized");
+    log.info("Connection status and events initialized");
 
-    console.log("[WAVE] 📋 Step 7: Loading workspace objects from backend");
+    log.debug("Step 7: Loading workspace objects from backend");
     try {
         const [client, waveWindow, initialTab] = await Promise.all([
             WOS.loadAndPinWaveObject<Client>(WOS.makeORef("client", initOpts.clientId)),
             WOS.loadAndPinWaveObject<WaveWindow>(WOS.makeORef("window", initOpts.windowId)),
             WOS.loadAndPinWaveObject<Tab>(WOS.makeORef("tab", initOpts.tabId)),
         ]);
-        console.log("[WAVE] ✅ Loaded client, window, tab");
+        log.info("Loaded client, window, tab");
         
         const [ws, layoutState] = await Promise.all([
             WOS.loadAndPinWaveObject<Workspace>(WOS.makeORef("workspace", waveWindow.workspaceid)),
             WOS.reloadWaveObject<LayoutState>(WOS.makeORef("layout", initialTab.layoutstate)),
         ]);
-        console.log("[WAVE] ✅ Loaded workspace and layout");
+        log.info("Loaded workspace and layout");
         
         loadAllWorkspaceTabs(ws);
         WOS.wpsSubscribeToObject(WOS.makeORef("workspace", waveWindow.workspaceid));
         document.title = `Wave Terminal - ${initialTab.name}`;
-        console.log("[WAVE] ✅ Workspace fully loaded, title set to:", document.title);
+        log.info("Workspace fully loaded", { title: document.title });
     } catch (e) {
-        console.error("[WAVE] ❌ Failed to load workspace objects:", e);
+        log.error("Failed to load workspace objects", e instanceof Error ? e : new Error(String(e)));
         getApi().sendLog("Error in initialization (wave.ts, loading required objects) " + e.message + "\n" + e.stack);
     }
     
-    console.log("[WAVE] 📋 Step 8: Registering keyboard handlers");
+    log.debug("Step 8: Registering keyboard handlers");
     registerGlobalKeys();
     registerElectronReinjectKeyHandler();
     registerControlShiftStateUpdateHandler();
-    console.log("[WAVE] ✅ Keyboard handlers registered");
+    log.info("Keyboard handlers registered");
     
-    console.log("[WAVE] 📋 Step 9: Loading Monaco editor");
+    log.debug("Step 9: Loading Monaco editor");
     await loadMonaco();
-    console.log("[WAVE] ✅ Monaco loaded");
+    log.info("Monaco loaded");
     
-    console.log("[WAVE] 📋 Step 10: Loading configuration");
+    log.debug("Step 10: Loading configuration");
     const fullConfig = await RpcApi.GetFullConfigCommand(TabRpcClient);
-    console.log("[WAVE] ✅ Full config loaded:", Object.keys(fullConfig).length, "keys");
+    log.info("Full config loaded", { keyCount: Object.keys(fullConfig).length });
     globalStore.set(atoms.fullConfigAtom, fullConfig);
     
-    const waveaiModeConfig = await RpcApi.GetWaveAIModeConfigCommand(TabRpcClient);
+    log.debug("Step 10.5: Loading AI mode config with retry");
+    const waveaiModeConfig = await retryWithBackoff(
+        async () => {
+            const config = await RpcApi.GetWaveAIModeConfigCommand(TabRpcClient);
+            const modelCount = Object.keys(config.configs || {}).length;
+            
+            if (modelCount === 0) {
+                logConfig.warn("Empty config received, will retry");
+                throw new Error("Empty AI mode config");
+            }
+            
+            logConfig.info("Received config", { modelCount });
+            return config;
+        },
+        {
+            maxAttempts: 5,
+            initialDelay: 500,
+            backoffFactor: 2,
+            onRetry: (attempt, error) => {
+                logConfig.debug("Retry attempt after empty config", { attempt, maxAttempts: 5 });
+            }
+        }
+    );
     globalStore.set(atoms.waveaiModeConfigAtom, waveaiModeConfig.configs);
-    console.log("[WAVE] ✅ AI mode config loaded");
+    log.info("AI mode config loaded", { modelCount: Object.keys(waveaiModeConfig.configs).length });
     
-    console.log("[WAVE] 📋 Step 11: Creating React root and rendering");
+    log.debug("Step 11: Creating React root and rendering");
     let firstRenderResolveFn: () => void = null;
     let firstRenderPromise = new Promise<void>((resolve) => {
         firstRenderResolveFn = resolve;
     });
     const reactElem = createElement(App, { onFirstRender: firstRenderResolveFn }, null);
     const elem = document.getElementById("main");
-    console.log("[WAVE] 🎯 Target element #main:", elem);
+    log.debug("Target element #main", { elem });
     
     const root = createRoot(elem);
-    console.log("[WAVE] 🌳 React root created, rendering App component...");
+    log.debug("React root created, rendering App component");
     root.render(reactElem);
     
     await firstRenderPromise;
-    console.log("[WAVE] ✅ ✅ ✅ React First Render Complete!");
-    console.log("[WAVE] 🎉 UI is now visible and interactive");
+    log.timeEnd("init-wave");
+    log.info("React First Render Complete - UI is now visible and interactive");
     getApi().setWindowInitStatus("wave-ready");
 }
 
@@ -250,7 +279,7 @@ async function initBuilderWrap(initOpts: BuilderInitOpts) {
         await initBuilder(initOpts);
     } catch (e) {
         getApi().sendLog("Error in initBuilder " + e.message + "\n" + e.stack);
-        console.error("Error in initBuilder", e);
+        logBuilder.error("Error in initBuilder", e instanceof Error ? e : new Error(String(e)));
     } finally {
         document.body.style.visibility = null;
         document.body.style.opacity = null;
@@ -259,6 +288,7 @@ async function initBuilderWrap(initOpts: BuilderInitOpts) {
 }
 
 async function initBuilder(initOpts: BuilderInitOpts) {
+    logBuilder.time("init-builder");
     getApi().sendLog("Init Builder " + JSON.stringify(initOpts));
     const globalInitOpts: GlobalInitOptions = {
         clientId: initOpts.clientId,
@@ -267,7 +297,7 @@ async function initBuilder(initOpts: BuilderInitOpts) {
         environment: "renderer",
         builderId: initOpts.builderId,
     };
-    console.log("Tsunami Builder Init", globalInitOpts);
+    logBuilder.info("Builder init", { globalInitOpts });
     await GlobalModel.getInstance().initialize(globalInitOpts);
     initGlobal(globalInitOpts);
     (window as any).globalAtoms = atoms;
@@ -285,7 +315,7 @@ async function initBuilder(initOpts: BuilderInitOpts) {
             appIdToUse = rtInfo["builder:appid"];
         }
     } catch (e) {
-        console.log("Could not load saved builder appId from rtinfo:", e);
+        logBuilder.debug("Could not load saved builder appId from rtinfo", { error: e });
     }
 
     document.title = appIdToUse ? `WaveApp Builder (${appIdToUse})` : "WaveApp Builder";
@@ -298,12 +328,36 @@ async function initBuilder(initOpts: BuilderInitOpts) {
     registerElectronReinjectKeyHandler();
     await loadMonaco();
     const fullConfig = await RpcApi.GetFullConfigCommand(TabRpcClient);
-    console.log("fullconfig", fullConfig);
+    logBuilder.debug("Full config loaded", { keyCount: Object.keys(fullConfig).length });
     globalStore.set(atoms.fullConfigAtom, fullConfig);
-    const waveaiModeConfig = await RpcApi.GetWaveAIModeConfigCommand(TabRpcClient);
+    
+    logBuilder.debug("Loading AI mode config with retry");
+    const waveaiModeConfig = await retryWithBackoff(
+        async () => {
+            const config = await RpcApi.GetWaveAIModeConfigCommand(TabRpcClient);
+            const modelCount = Object.keys(config.configs || {}).length;
+            
+            if (modelCount === 0) {
+                logBuilderConfig.warn("Empty config received, will retry");
+                throw new Error("Empty AI mode config");
+            }
+            
+            logBuilderConfig.info("Received config", { modelCount });
+            return config;
+        },
+        {
+            maxAttempts: 5,
+            initialDelay: 500,
+            backoffFactor: 2,
+            onRetry: (attempt, error) => {
+                logBuilderConfig.debug("Retry attempt after empty config", { attempt, maxAttempts: 5 });
+            }
+        }
+    );
     globalStore.set(atoms.waveaiModeConfigAtom, waveaiModeConfig.configs);
+    logBuilder.info("AI mode config loaded", { modelCount: Object.keys(waveaiModeConfig.configs).length });
 
-    console.log("Tsunami Builder First Render");
+    logBuilder.debug("First render starting");
     let firstRenderResolveFn: () => void = null;
     let firstRenderPromise = new Promise<void>((resolve) => {
         firstRenderResolveFn = resolve;
@@ -313,5 +367,6 @@ async function initBuilder(initOpts: BuilderInitOpts) {
     const root = createRoot(elem);
     root.render(reactElem);
     await firstRenderPromise;
-    console.log("Tsunami Builder First Render Done");
+    logBuilder.timeEnd("init-builder");
+    logBuilder.info("First render complete");
 }

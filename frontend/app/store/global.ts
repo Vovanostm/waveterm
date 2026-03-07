@@ -16,6 +16,7 @@ import {
 } from "@/layout/lib/types";
 import { getWebServerEndpoint } from "@/util/endpoints";
 import { fetch } from "@/util/fetchutil";
+import { createLogger } from "@/util/logger-factory";
 import { setPlatform } from "@/util/platformutil";
 import {
     base64ToString,
@@ -28,6 +29,9 @@ import {
     NullAtom,
 } from "@/util/util";
 import { isPreviewWindow } from "./windowtype";
+
+const log = createLogger("WAVE:Store");
+const logConfig = createLogger("WAVE:Config");
 import { atom, Atom, PrimitiveAtom, useAtomValue } from "jotai";
 import {
     atoms,
@@ -56,7 +60,7 @@ function initGlobal(initOpts: GlobalInitOptions) {
             modalsModel.pushModal("AboutModal");
         });
     } catch (e) {
-        console.log("failed to initialize onMenuItemAbout handler", e);
+        log.warn("Failed to initialize onMenuItemAbout handler", { error: e });
     }
 }
 
@@ -78,7 +82,11 @@ function initGlobalWaveEventSubs(initOpts: WaveInitOpts) {
     waveEventSubscribeSingle({
         eventType: "waveai:modeconfig",
         handler: (event) => {
+            const modelCount = Object.keys(event.data.configs || {}).length;
+            logConfig.info("WebSocket update received", { modelCount });
+            logConfig.debug("Model list", { models: Object.keys(event.data.configs).join(", ") });
             globalStore.set(atoms.waveaiModeConfigAtom, event.data.configs);
+            logConfig.debug("Atom updated");
         },
     });
     waveEventSubscribeSingle({
@@ -336,7 +344,7 @@ function useBlockAtom<T>(blockId: string, name: string, makeFn: () => Atom<T>): 
     if (atom == null) {
         atom = makeFn();
         blockCache.set(name, atom);
-        console.log("New BlockAtom", blockId, name);
+        log.debug("New BlockAtom", { blockId, name });
     }
     return atom as Atom<T>;
 }
@@ -628,11 +636,11 @@ function subscribeToConnEvents() {
                 if (connStatus == null || isBlank(connStatus.connection)) {
                     return;
                 }
-                console.log("connstatus update", connStatus);
+                log.debug("Connection status update", { connection: connStatus.connection });
                 let curAtom = getConnStatusAtom(connStatus.connection);
                 globalStore.set(curAtom, connStatus);
             } catch (e) {
-                console.log("connchange error", e);
+                log.error("Connection change error", e instanceof Error ? e : new Error(String(e)));
             }
         },
     });
