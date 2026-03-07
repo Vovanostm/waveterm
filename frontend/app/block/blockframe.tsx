@@ -13,8 +13,11 @@ import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { WorkspaceLayoutModel } from "@/app/workspace/workspace-layout-model";
 import { ErrorBoundary } from "@/element/errorboundary";
 import { NodeModel } from "@/layout/index";
+import { createLogger } from "@/util/logger-factory";
 import * as util from "@/util/util";
 import { makeIconClass } from "@/util/util";
+
+const log = createLogger("WAVE:Block:Frame");
 import { computeBgStyleFromMeta } from "@/util/waveutil";
 import clsx from "clsx";
 import * as jotai from "jotai";
@@ -131,13 +134,16 @@ const BlockFrame_Default_Component = (props: BlockFrameProps) => {
         }
         const connName = blockData?.meta?.connection;
         if (!util.isLocalConnName(connName)) {
-            console.log("ensure conn", nodeModel.blockId, connName);
+            log.debug("Ensure connection", { blockId: nodeModel.blockId, connName });
             RpcApi.ConnEnsureCommand(
                 TabRpcClient,
                 { connname: connName, logblockid: nodeModel.blockId },
                 { timeout: 60000 }
             ).catch((e) => {
-                console.log("error ensuring connection", nodeModel.blockId, connName, e);
+                log.error("Error ensuring connection", e instanceof Error ? e : new Error(String(e)), { 
+                    blockId: nodeModel.blockId, 
+                    connName 
+                });
             });
         }
     }, [manageConnection, blockData]);

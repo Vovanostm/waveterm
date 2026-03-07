@@ -8,7 +8,10 @@ import { atoms, getConnStatusAtom, WOS } from "@/app/store/global";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { NodeModel } from "@/layout/index";
+import { createLogger } from "@/util/logger-factory";
 import * as util from "@/util/util";
+
+const log = createLogger("WAVE:Block:ConnStatus");
 import clsx from "clsx";
 import * as jotai from "jotai";
 import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
@@ -57,7 +60,7 @@ const StalledOverlay = React.memo(
 
         const handleDisconnect = React.useCallback(() => {
             const prtn = RpcApi.ConnDisconnectCommand(TabRpcClient, connName, { timeout: 5000 });
-            prtn.catch((e) => console.log("error disconnecting", connName, e));
+            prtn.catch((e) => log.error("Error disconnecting", e instanceof Error ? e : new Error(String(e)), { connName }));
         }, [connName]);
 
         React.useEffect(() => {
@@ -143,7 +146,7 @@ export const ConnStatusOverlay = React.memo(
                 { host: connName, logblockid: nodeModel.blockId },
                 { timeout: 60000 }
             );
-            prtn.catch((e) => console.log("error reconnecting", connName, e));
+            prtn.catch((e) => log.error("Error reconnecting", e instanceof Error ? e : new Error(String(e)), { connName }));
         }, [connName, nodeModel.blockId]);
 
         const handleDisableWsh = React.useCallback(async () => {
@@ -157,7 +160,7 @@ export const ConnStatusOverlay = React.memo(
             try {
                 await RpcApi.SetConnectionsConfigCommand(TabRpcClient, data);
             } catch (e) {
-                console.log("problem setting connection config: ", e);
+                log.error("Problem setting connection config", e instanceof Error ? e : new Error(String(e)));
             }
         }, [connName]);
 
@@ -165,7 +168,7 @@ export const ConnStatusOverlay = React.memo(
             try {
                 await RpcApi.DismissWshFailCommand(TabRpcClient, connName);
             } catch (e) {
-                console.log("unable to dismiss wsh error: ", e);
+                log.error("Unable to dismiss wsh error", e instanceof Error ? e : new Error(String(e)));
             }
         }, [connName]);
 

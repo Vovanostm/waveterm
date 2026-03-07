@@ -212,9 +212,9 @@ const BlockFull = memo(({ nodeModel, viewModel }: FullBlockProps) => {
 
     const handleChildFocus = useCallback(
         (event: React.FocusEvent<HTMLDivElement, Element>) => {
-            console.log("setFocusedChild", nodeModel.blockId, getElemAsStr(event.target));
+            log.debug("setFocusedChild", { blockId: nodeModel.blockId, target: getElemAsStr(event.target) });
             if (!isFocused) {
-                console.log("focusedChild focus", nodeModel.blockId);
+                log.debug("focusedChild focus", { blockId: nodeModel.blockId });
                 nodeModel.focusNode();
             }
         },

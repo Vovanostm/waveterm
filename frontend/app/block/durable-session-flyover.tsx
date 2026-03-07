@@ -3,8 +3,11 @@
 
 import { getApi, getConnStatusAtom, recordTEvent, WOS } from "@/app/store/global";
 import { TermViewModel } from "@/app/view/term/term-model";
+import { createLogger } from "@/util/logger-factory";
 import * as util from "@/util/util";
 import { cn } from "@/util/util";
+
+const log = createLogger("WAVE:Block:DurableSession");
 import {
     autoUpdate,
     flip,
@@ -291,7 +294,7 @@ function getContentToRender(
     } else if (status == null) {
         return <DurableAwaitingStart connected={!!connStatus?.connected} viewModel={viewModel} onClose={onClose} />;
     }
-    console.log("DurableSessionFlyover: unexpected jobStatus", jobStatus);
+    log.warn("Unexpected jobStatus", { jobStatus });
     return null;
 }
 
