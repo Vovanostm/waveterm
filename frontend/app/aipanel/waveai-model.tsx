@@ -17,8 +17,11 @@ import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { WorkspaceLayoutModel } from "@/app/workspace/workspace-layout-model";
 import { BuilderFocusManager } from "@/builder/store/builder-focusmanager";
 import { getWebServerEndpoint } from "@/util/endpoints";
+import { createLogger } from "@/util/logger-factory";
 import { base64ToArrayBuffer } from "@/util/util";
 import { ChatStatus } from "ai";
+
+const log = createLogger("WaveAI");
 import * as jotai from "jotai";
 import type React from "react";
 import {
@@ -241,7 +244,7 @@ export class WaveAIModel {
 
             await this.addFile(file);
         } catch (error) {
-            console.error("Error handling FILE_ITEM drop:", error);
+            log.error("Error handling FILE_ITEM drop", error instanceof Error ? error : new Error(String(error)));
             const errorMsg = error instanceof Error ? error.message : String(error);
             this.setError(`Failed to add file: ${errorMsg}`);
         }
@@ -342,7 +345,7 @@ export class WaveAIModel {
             const messages = await this.reloadChatFromBackend(chatIdValue);
             this.useChatSetMessages?.(messages);
         } catch (error) {
-            console.error("Failed to reload chat after stop:", error);
+            log.error("Failed to reload chat after stop", error instanceof Error ? error : new Error(String(error)));
         }
     }
 
@@ -412,7 +415,7 @@ export class WaveAIModel {
             this.setAIModeToDefault();
         } else {
             const config = globalStore.get(this.aiModeConfigs)?.[mode];
-            console.log("[WaveAI] 🎯 Model selected:", {
+            log.info("Model selected", {
                 mode,
                 displayName: config?.["display:name"],
                 model: config?.["ai:model"],
@@ -481,7 +484,7 @@ export class WaveAIModel {
         try {
             return await this.reloadChatFromBackend(chatIdValue);
         } catch (error) {
-            console.error("Failed to load chat:", error);
+            log.error("Failed to load chat", error instanceof Error ? error : new Error(String(error)));
             this.setError("Failed to load chat. Starting new chat...");
 
             this.clearChat();
@@ -577,7 +580,7 @@ export class WaveAIModel {
                 globalStore.set(atoms.waveAIRateLimitInfoAtom, rateLimitInfo);
             }
         } catch (error) {
-            console.error("Failed to fetch rate limit info:", error);
+            log.error("Failed to fetch rate limit info", error instanceof Error ? error : new Error(String(error)));
         }
     }
 
@@ -625,7 +628,7 @@ export class WaveAIModel {
         const chatId = this.getChatId();
 
         if (!chatId || !fileName) {
-            console.error("Missing chatId or fileName for opening diff", chatId, fileName);
+            log.error("Missing chatId or fileName for opening diff", undefined, { chatId, fileName });
             return;
         }
 
@@ -668,10 +671,10 @@ export class WaveAIModel {
                 backupfilepath: backupFilePath,
                 restoretofilename: restoreToFileName,
             });
-            console.log("Backup restored successfully:", { toolcallid, backupFilePath, restoreToFileName });
+            log.info("Backup restored successfully", { toolcallid, backupFilePath, restoreToFileName });
             globalStore.set(this.restoreBackupStatus, "success");
         } catch (error) {
-            console.error("Failed to restore backup:", error);
+            log.error("Failed to restore backup", error instanceof Error ? error : new Error(String(error)));
             const errorMsg = error?.message || String(error);
             globalStore.set(this.restoreBackupError, errorMsg);
             globalStore.set(this.restoreBackupStatus, "error");

@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Tooltip } from "@/app/element/tooltip";
-import { atoms, getSettingsKeyAtom } from "@/app/store/global";
+import { atoms, getSettingsKeyAtom, globalStore } from "@/app/store/global";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
 import { cn, fireAndForget, makeIconClass } from "@/util/util";
 import { useAtomValue } from "jotai";
-import { memo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { getFilteredAIModeConfigs, getModeDisplayName, hasEmojiInString } from "./ai-utils";
 import { WaveAIModel } from "./waveai-model";
+
+const logConfig = createLogger("WaveAI:Config");
 
 interface AIModeMenuItemProps {
     config: AIModeConfigWithMode;
@@ -158,9 +161,13 @@ export const AIModeDropdown = memo(({ compatibilityMode = false }: AIModeDropdow
         currentMode
     );
 
-    const sections: ConfigSection[] = compatibilityMode
-        ? computeCompatibleSections(currentMode, aiModeConfigs, waveProviderConfigs, otherProviderConfigs)
-        : computeWaveCloudSections(waveProviderConfigs, otherProviderConfigs, telemetryEnabled);
+    const sections: ConfigSection[] = useMemo(
+        () =>
+            compatibilityMode
+                ? computeCompatibleSections(currentMode, aiModeConfigs, waveProviderConfigs, otherProviderConfigs)
+                : computeWaveCloudSections(waveProviderConfigs, otherProviderConfigs, telemetryEnabled),
+        [compatibilityMode, currentMode, aiModeConfigs, waveProviderConfigs, otherProviderConfigs, telemetryEnabled]
+    );
 
     const showSectionHeaders = compatibilityMode || sections.length > 1;
 
@@ -203,6 +210,20 @@ export const AIModeDropdown = memo(({ compatibilityMode = false }: AIModeDropdow
         });
     };
 
+    const handleRefresh = () => {
+        fireAndForget(async () => {
+            logConfig.debug("Manual refresh requested");
+            try {
+                const waveaiModeConfig = await RpcApi.GetWaveAIModeConfigCommand(TabRpcClient);
+                const modelCount = Object.keys(waveaiModeConfig.configs || {}).length;
+                logConfig.info("Refresh complete", { modelCount });
+                globalStore.set(atoms.waveaiModeConfigAtom, waveaiModeConfig.configs);
+            } catch (error) {
+                logConfig.error("Refresh failed", error instanceof Error ? error : new Error(String(error)));
+            }
+        });
+    };
+
     const handleEnableTelemetry = () => {
         fireAndForget(async () => {
             await RpcApi.WaveAIEnableTelemetryCommand(TabRpcClient);
@@ -213,7 +234,8 @@ export const AIModeDropdown = memo(({ compatibilityMode = false }: AIModeDropdow
     };
 
     return (
-        <div className="relative" ref={dropdownRef}>
+        <div className="flex items-center gap-1">
+            <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
@@ -326,6 +348,16 @@ export const AIModeDropdown = memo(({ compatibilityMode = false }: AIModeDropdow
                     </div>
                 </>
             )}
+            </div>
+            
+            <button
+                className="flex items-center justify-center p-1.5 rounded hover:bg-border/50 transition-colors"
+                onClick={handleRefresh}
+                title="Refresh AI models"
+                aria-label="Refresh AI models"
+            >
+                <i className="fa fa-refresh text-sm" />
+            </button>
         </div>
     );
 });

@@ -5,9 +5,12 @@ import { formatFileSizeError, isAcceptableFile, validateFileSize } from "@/app/a
 import { waveAIHasFocusWithin } from "@/app/aipanel/waveai-focus-utils";
 import { type WaveAIModel } from "@/app/aipanel/waveai-model";
 import { Tooltip } from "@/element/tooltip";
+import { createLogger } from "@/util/logger-factory";
 import { cn } from "@/util/util";
 import { useAtom, useAtomValue } from "jotai";
 import { memo, useCallback, useEffect, useRef } from "react";
+
+const log = createLogger("WaveAI:Input");
 
 interface AIPanelInputProps {
     onSubmit: (e: React.FormEvent) => void;
@@ -124,7 +127,10 @@ export const AIPanelInput = memo(({ onSubmit, status, model }: AIPanelInputProps
         }
 
         if (acceptableFiles.length < files.length) {
-            console.warn(`${files.length - acceptableFiles.length} files were rejected due to unsupported file types`);
+            log.warn("Files rejected due to unsupported file types", { 
+                rejected: files.length - acceptableFiles.length,
+                total: files.length 
+            });
         }
 
         if (e.target) {

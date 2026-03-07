@@ -3,9 +3,12 @@
 
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { createLogger } from "@/util/logger-factory";
 import { cn } from "@/util/util";
 import { useState } from "react";
 import { WaveAIModel } from "./waveai-model";
+
+const log = createLogger("WaveAI:Telemetry");
 
 interface TelemetryRequiredMessageProps {
     className?: string;
@@ -22,7 +25,7 @@ const TelemetryRequiredMessage = ({ className }: TelemetryRequiredMessageProps) 
                 WaveAIModel.getInstance().focusInput();
             }, 100);
         } catch (error) {
-            console.error("Failed to enable telemetry:", error);
+            log.error("Failed to enable telemetry", error instanceof Error ? error : new Error(String(error)));
             setIsEnabling(false);
         }
     };

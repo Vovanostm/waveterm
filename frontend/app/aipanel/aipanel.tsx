@@ -9,9 +9,12 @@ import { globalStore } from "@/app/store/jotaiStore";
 import { isBuilderWindow } from "@/app/store/windowtype";
 import { maybeUseTabModel } from "@/app/store/tab-model";
 import { checkKeyPressed, keydownWrapper } from "@/util/keyutil";
+import { createLogger } from "@/util/logger-factory";
 import { isMacOS, isWindows } from "@/util/platformutil";
 import { cn } from "@/util/util";
 import { useChat } from "@ai-sdk/react";
+
+const log = createLogger("WaveAI");
 import { DefaultChatTransport } from "ai";
 import * as jotai from "jotai";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -274,7 +277,7 @@ const AIPanelComponentInner = memo(() => {
                 const widgetaccess = globalStore.get(model.widgetAccessAtom);
                 const config = globalStore.get(model.aiModeConfigs)?.[aimode];
 
-                console.log("[WaveAI] 🚀 Sending message to LLM:", {
+                log.debug("Sending message to LLM", {
                     aimode,
                     displayName: config?.["display:name"],
                     model: config?.["ai:model"],
@@ -300,7 +303,7 @@ const AIPanelComponentInner = memo(() => {
             },
         }),
         onError: (error) => {
-            console.error("AI Chat error:", error);
+            log.error("AI Chat error", error instanceof Error ? error : new Error(String(error)));
             model.setError(error.message || "An error occurred");
         },
     });
