@@ -547,7 +547,7 @@ const TabBar = memo(({ workspace }: TabBarProps) => {
             const tabIndex = tabIds.indexOf(tabId);
             const tabStartX = dragStartPositions[tabIndex]; // Starting X position of the tab
 
-            console.log("handleDragStart", tabId, tabIndex, tabStartX);
+            log.debug("handleDragStart", { tabId, tabIndex, tabStartX });
             if (ref.current) {
                 draggingTabDataRef.current = {
                     tabId: ref.current.dataset.tabId,
@@ -612,7 +612,7 @@ const TabBar = memo(({ workspace }: TabBarProps) => {
                 }
             })
             .catch((e) => {
-                console.log("error closing tab", e);
+                log.error("Error closing tab", e instanceof Error ? e : new Error(String(e)));
             });
     };
 

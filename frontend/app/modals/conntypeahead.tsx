@@ -16,8 +16,11 @@ import { globalRefocusWithTimeout } from "@/app/store/keymodel";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { NodeModel } from "@/layout/index";
+import { createLogger } from "@/util/logger-factory";
 import * as keyutil from "@/util/keyutil";
 import * as util from "@/util/util";
+
+const log = createLogger("WAVE:Modal:ConnTypeAhead");
 import * as jotai from "jotai";
 import * as React from "react";
 
@@ -135,7 +138,7 @@ function getReconnectItem(
                 { host: connStatus.connection, logblockid: blockId },
                 { timeout: 60000 }
             );
-            prtn.catch((e) => console.log("error reconnecting", connStatus.connection, e));
+            prtn.catch((e) => log.error("Error reconnecting", e instanceof Error ? e : new Error(String(e)), { connection: connStatus.connection }));
         },
     };
     return reconnectSuggestionItem;
@@ -221,7 +224,7 @@ function getDisconnectItem(
         onSelect: async (_: string) => {
             globalStore.set(changeConnModalAtom, false);
             const prtn = RpcApi.ConnDisconnectCommand(TabRpcClient, connection, { timeout: 60000 });
-            prtn.catch((e) => console.log("error disconnecting", connStatus.connection, e));
+            prtn.catch((e) => log.error("Error disconnecting", e instanceof Error ? e : new Error(String(e)), { connection: connStatus.connection }));
         },
     };
     return disconnectSuggestionItem;
@@ -332,11 +335,11 @@ const ChangeConnectionBlockModal = React.memo(
             const prtn = RpcApi.ConnListCommand(TabRpcClient, { timeout: 2000 });
             prtn.then((newConnList) => {
                 setConnList(newConnList ?? []);
-            }).catch((e) => console.log("unable to load conn list from backend. using blank list: ", e));
+            }).catch((e) => log.warn("Unable to load conn list from backend, using blank list", { error: String(e) }));
             const p2rtn = RpcApi.WslListCommand(TabRpcClient, { timeout: 2000 });
             p2rtn
                 .then((newWslList) => {
-                    console.log(newWslList);
+                    log.debug("New WSL list", { newWslList });
                     setWslList(newWslList ?? []);
                 })
                 .catch((e) => {
@@ -369,7 +372,7 @@ const ChangeConnectionBlockModal = React.memo(
                         { timeout: 60000 }
                     );
                 } catch (e) {
-                    console.log("error connecting", blockId, connName, e);
+                    log.error("Error connecting", e instanceof Error ? e : new Error(String(e)), { blockId, connName });
                 }
             },
             [blockId, blockData]
