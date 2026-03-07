@@ -5,7 +5,10 @@ import { FocusManager } from "@/app/store/focusManager";
 import { getSettingsKeyAtom } from "@/app/store/global";
 import { BlockService } from "@/app/store/services";
 import { atomWithThrottle, boundNumber, fireAndForget } from "@/util/util";
+import { createLogger } from "@/util/logger-factory";
 import { Atom, atom, Getter, PrimitiveAtom, Setter } from "jotai";
+
+const log = createLogger("WAVE:Layout:Model");
 import { splitAtom } from "jotai/utils";
 import { createRef, CSSProperties } from "react";
 import { debounce } from "throttle-debounce";

@@ -3,7 +3,10 @@
 
 import { CSSProperties } from "react";
 import { XYCoord } from "react-dnd";
+import { createLogger } from "@/util/logger-factory";
 import { DropDirection, FlexDirection, NavigateDirection } from "./types";
+
+const log = createLogger("WAVE:Layout:Utils");
 
 export function reverseFlexDirection(flexDirection: FlexDirection): FlexDirection {
     return flexDirection === FlexDirection.Row ? FlexDirection.Column : FlexDirection.Row;

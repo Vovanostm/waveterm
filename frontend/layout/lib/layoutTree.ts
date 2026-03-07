@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { lazy } from "@/util/util";
+import { createLogger } from "@/util/logger-factory";
 import {
     addChildAt,
     addIntermediateNode,
+
+const log = createLogger("WAVE:Layout:Tree");
     findInsertLocationFromIndexArr,
     findNextInsertLocation,
     findNode,
@@ -44,16 +47,16 @@ export function computeMoveNode(layoutState: LayoutTreeState, computeInsertActio
     const rootNode = layoutState.rootNode;
     const { nodeId, nodeToMoveId, direction } = computeInsertAction;
     if (!nodeId || !nodeToMoveId) {
-        console.warn("either nodeId or nodeToMoveId not set", nodeId, nodeToMoveId);
+        log.warn("either nodeId or nodeToMoveId not set", { nodeId, nodeToMoveId });
         return;
     }
     if (direction === undefined) {
-        console.warn("No direction provided for insertItemInDirection");
+        log.warn("No direction provided for insertItemInDirection");
         return;
     }
 
     if (nodeId === nodeToMoveId) {
-        console.warn("Cannot compute move node action since both nodes are equal");
+        log.warn("Cannot compute move node action since both nodes are equal");
         return;
     }
 
@@ -73,7 +76,7 @@ export function computeMoveNode(layoutState: LayoutTreeState, computeInsertActio
     const nodeToMove = findNode(rootNode, nodeToMoveId);
 
     if (!node || !nodeToMove) {
-        console.warn("node or nodeToMove not set", nodeId, nodeToMoveId);
+        log.warn("node or nodeToMove not set", { nodeId, nodeToMoveId });
         return;
     }
 
@@ -209,7 +212,7 @@ export function computeMoveNode(layoutState: LayoutTreeState, computeInsertActio
                 };
                 return swapAction;
             } else {
-                console.warn("cannot swap");
+                log.warn("cannot swap");
             }
             break;
         default:
@@ -228,14 +231,14 @@ export function computeMoveNode(layoutState: LayoutTreeState, computeInsertActio
 }
 
 export function moveNode(layoutState: LayoutTreeState, action: LayoutTreeMoveNodeAction) {
-    console.log("moveNode", layoutState, action);
+    log.debug("moveNode", { layoutState, action });
     const rootNode = layoutState.rootNode;
     if (!action) {
-        console.error("no move node action provided");
+        log.error("no move node action provided");
         return;
     }
     if (action.parentId && action.insertAtRoot) {
-        console.error("parent and insertAtRoot cannot both be defined in a move node action");
+        log.error("parent and insertAtRoot cannot both be defined in a move node action");
         return;
     }
 
@@ -278,7 +281,7 @@ export function moveNode(layoutState: LayoutTreeState, action: LayoutTreeMoveNod
 
 export function insertNode(layoutState: LayoutTreeState, action: LayoutTreeInsertNodeAction) {
     if (!action?.node) {
-        console.error("insertNode cannot run, no insert node action provided");
+        log.error("insertNode cannot run, no insert node action provided");
         return;
     }
     if (!layoutState.rootNode) {
@@ -298,7 +301,7 @@ export function insertNode(layoutState: LayoutTreeState, action: LayoutTreeInser
 
 export function insertNodeAtIndex(layoutState: LayoutTreeState, action: LayoutTreeInsertNodeAtIndexAction) {
     if (!action?.node || !action?.indexArr) {
-        console.error("insertNodeAtIndex cannot run, either node or indexArr field is missing");
+        log.error("insertNodeAtIndex cannot run, either node or indexArr field is missing");
         return;
     }
     if (!layoutState.rootNode) {
@@ -306,7 +309,7 @@ export function insertNodeAtIndex(layoutState: LayoutTreeState, action: LayoutTr
     } else {
         const insertLoc = findInsertLocationFromIndexArr(layoutState.rootNode, action.indexArr);
         if (!insertLoc) {
-            console.error("insertNodeAtIndex unable to find insert location");
+            log.error("insertNodeAtIndex unable to find insert location");
             return;
         }
         addChildAt(insertLoc.node, insertLoc.index + 1, action.node);
@@ -322,16 +325,16 @@ export function insertNodeAtIndex(layoutState: LayoutTreeState, action: LayoutTr
 
 export function swapNode(layoutState: LayoutTreeState, action: LayoutTreeSwapNodeAction) {
     if (!action.node1Id || !action.node2Id) {
-        console.error("invalid swapNode action, both node1 and node2 must be defined");
+        log.error("invalid swapNode action, both node1 and node2 must be defined");
         return;
     }
 
     if (action.node1Id === layoutState.rootNode.id || action.node2Id === layoutState.rootNode.id) {
-        console.error("invalid swapNode action, the root node cannot be swapped");
+        log.error("invalid swapNode action, the root node cannot be swapped");
         return;
     }
     if (action.node1Id === action.node2Id) {
-        console.error("invalid swapNode action, node1 and node2 are equal");
+        log.error("invalid swapNode action, node1 and node2 are equal");
         return;
     }
 
@@ -353,11 +356,11 @@ export function swapNode(layoutState: LayoutTreeState, action: LayoutTreeSwapNod
 
 export function deleteNode(layoutState: LayoutTreeState, action: LayoutTreeDeleteNodeAction) {
     if (!action?.nodeId) {
-        console.error("no delete node action provided");
+        log.error("no delete node action provided");
         return;
     }
     if (!layoutState.rootNode) {
-        console.error("no root node");
+        log.error("no root node");
         return;
     }
     if (layoutState.rootNode.id === action.nodeId) {
@@ -371,14 +374,14 @@ export function deleteNode(layoutState: LayoutTreeState, action: LayoutTreeDelet
                 layoutState.focusedNodeId = undefined;
             }
         } else {
-            console.error("unable to delete node, not found in tree");
+            log.error("unable to delete node, not found in tree");
         }
     }
 }
 
 export function resizeNode(layoutState: LayoutTreeState, action: LayoutTreeResizeNodeAction) {
     if (!action.resizeOperations) {
-        console.error("invalid resizeNode operation. nodeSizes array must be defined.");
+        log.error("invalid resizeNode operation. nodeSizes array must be defined.");
     }
     for (const resize of action.resizeOperations) {
         if (!resize.nodeId || resize.size < 0 || resize.size > 100) {

@@ -4,6 +4,9 @@
 import { DEFAULT_MAX_CHILDREN } from "./layoutTree";
 import { DefaultNodeSize, FlexDirection, LayoutNode } from "./types";
 import { reverseFlexDirection } from "./utils";
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Layout:Node");
 
 /**
  * Creates a new node.
