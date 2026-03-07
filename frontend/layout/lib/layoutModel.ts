@@ -395,7 +395,7 @@ export class LayoutModel {
 
         for (const action of actions) {
             if (!action.actionid) {
-                console.warn("Dropping layout action without actionid:", action);
+                log.warn("Dropping layout action without actionid", { action });
                 continue;
             }
             if (this.processedActionIds.has(action.actionid)) {
@@ -426,7 +426,7 @@ export class LayoutModel {
 
         for (const blockId of tab.blockids || []) {
             if (!layoutBlockIds.has(blockId)) {
-                console.log("Cleaning up orphaned block:", blockId);
+                log.debug("Cleaning up orphaned block", { blockId });
                 if (this.onNodeDelete) {
                     await this.onNodeDelete({ blockId });
                 }
@@ -466,7 +466,7 @@ export class LayoutModel {
             }
             case LayoutTreeActionType.InsertNodeAtIndex: {
                 if (!action.indexarr) {
-                    console.error("Cannot apply eventbus layout action InsertNodeAtIndex, indexarr field is missing.");
+                    log.error("Cannot apply eventbus layout action InsertNodeAtIndex, indexarr field is missing");
                     break;
                 }
                 const insertAction: LayoutTreeInsertNodeAtIndexAction = {
@@ -519,10 +519,7 @@ export class LayoutModel {
                     break;
                 }
                 if (action.position != "before" && action.position != "after") {
-                    console.error(
-                        "Cannot apply eventbus layout action SplitHorizontal, invalid position",
-                        action.position
-                    );
+                    log.error("Cannot apply eventbus layout action SplitHorizontal, invalid position", undefined, { position: action.position });
                     break;
                 }
                 const newNode = newLayoutNode(undefined, action.nodesize, undefined, {
@@ -547,10 +544,7 @@ export class LayoutModel {
                     break;
                 }
                 if (action.position != "before" && action.position != "after") {
-                    console.error(
-                        "Cannot apply eventbus layout action SplitVertical, invalid position",
-                        action.position
-                    );
+                    log.error("Cannot apply eventbus layout action SplitVertical, invalid position", undefined, { position: action.position });
                     break;
                 }
                 const newNode = newLayoutNode(undefined, action.nodesize, undefined, {
@@ -570,7 +564,7 @@ export class LayoutModel {
                 break;
             }
             default:
-                console.warn("unsupported layout action", action);
+                log.warn("unsupported layout action", { action });
                 break;
         }
     }
@@ -651,7 +645,7 @@ export class LayoutModel {
                 if (pendingAction) {
                     this.setter(this.pendingTreeAction.throttledValueAtom, pendingAction);
                 } else {
-                    console.warn("No new pending action provided");
+                    log.warn("No new pending action provided");
                 }
                 break;
             }
@@ -661,7 +655,7 @@ export class LayoutModel {
             case LayoutTreeActionType.CommitPendingAction: {
                 const pendingAction = this.getter(this.pendingTreeAction.currentValueAtom);
                 if (!pendingAction) {
-                    console.error("unable to commit pending action, does not exist");
+                    log.error("unable to commit pending action, does not exist");
                     break;
                 }
                 this.treeReducer(pendingAction);
@@ -689,7 +683,7 @@ export class LayoutModel {
                 splitVertical(this.treeState, action as LayoutTreeSplitVerticalAction);
                 break;
             default:
-                console.error("Invalid reducer action", this.treeState, action);
+                log.error("Invalid reducer action", undefined, { treeState: this.treeState, action });
         }
         if (this.magnifiedNodeId !== this.treeState.magnifiedNodeId) {
             this.lastMagnifiedNodeId = this.magnifiedNodeId;
@@ -1237,7 +1231,7 @@ export class LayoutModel {
             if (ephemeralNode?.id === nodeId) {
                 layoutNode = ephemeralNode;
             } else {
-                console.error("unable to focus node, cannot find it in tree", nodeId);
+                log.error("unable to focus node, cannot find it in tree", undefined, { nodeId });
                 return;
             }
         }
@@ -1299,7 +1293,7 @@ export class LayoutModel {
                 await this.onNodeDelete?.(ephemeralNode.data);
                 return;
             }
-            console.error("unable to close node, cannot find it in tree", nodeId);
+            log.error("unable to close node, cannot find it in tree", undefined, { nodeId });
             return;
         }
         if (nodeId === this.magnifiedNodeId) {

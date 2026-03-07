@@ -66,7 +66,7 @@ export function TabPreview() {
                     onDragStart={() => {}}
                     onContextMenu={() => {}}
                     onRename={(newName) => {
-                        console.log("rename", tab.tabId, newName);
+                        log.debug("rename", { tabId: tab.tabId, newName });
                         setTabNames((prev) => ({ ...prev, [tab.tabId]: newName }));
                     }}
                 />
