@@ -1,7 +1,10 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import { createLogger } from "@/util/logger-factory";
 import React, { ReactNode } from "react";
+
+const log = createLogger("WAVE:Element:ErrorBoundary");
 
 export class ErrorBoundary extends React.Component<
     { children: ReactNode; fallback?: React.ReactElement & { error?: Error } },
@@ -13,7 +16,7 @@ export class ErrorBoundary extends React.Component<
     }
 
     componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-        console.error("ErrorBoundary caught an error:", error, errorInfo);
+        log.error("ErrorBoundary caught an error", error, { errorInfo });
         this.setState({ error: error });
     }
 
@@ -46,7 +49,7 @@ export class NullErrorBoundary extends React.Component<
     }
 
     componentDidCatch(error: Error, info: React.ErrorInfo) {
-        console.error(`${this.props.debugName ?? "NullErrorBoundary"} error boundary caught error`, error, info);
+        log.error("NullErrorBoundary caught error", error, { debugName: this.props.debugName, info });
     }
 
     render() {

@@ -10,7 +10,10 @@ import {
     transformBlocks,
 } from "@/app/element/markdown-util";
 import remarkMermaidToTag from "@/app/element/remark-mermaid-to-tag";
+import { createLogger } from "@/util/logger-factory";
 import { boundNumber, useAtomValueSafe, cn } from "@/util/util";
+
+const log = createLogger("WAVE:Element:Markdown");
 import clsx from "clsx";
 import { Atom } from "jotai";
 import { OverlayScrollbarsComponent, OverlayScrollbarsComponentRef } from "overlayscrollbars-react";
@@ -87,7 +90,7 @@ const Mermaid = ({ chart }: { chart: string }) => {
             if (theme && theme !== mermaidTheme) {
                 setMermaidTheme(theme);
                 setRenderTrigger((prev) => prev + 1);
-                console.log("[Markdown] Mermaid theme changed:", theme);
+                log.debug("Mermaid theme changed", { theme });
             }
         };
 
@@ -118,7 +121,7 @@ const Mermaid = ({ chart }: { chart: string }) => {
                 await mermaidInstance.run({ nodes: [ref.current] });
                 setIsLoading(false);
             } catch (err) {
-                console.error("Error rendering mermaid diagram:", err);
+                log.error("Error rendering mermaid diagram", err instanceof Error ? err : new Error(String(err)));
                 setError(`Failed to render diagram: ${err.message || err}`);
                 setIsLoading(false);
             }

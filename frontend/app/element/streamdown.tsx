@@ -4,7 +4,10 @@
 import { CopyButton } from "@/app/element/copybutton";
 import { IconButton } from "@/app/element/iconbutton";
 import { useLibraryTheme } from "@/app/theme/hooks/use-library-theme";
+import { createLogger } from "@/util/logger-factory";
 import { cn, useAtomValueSafe } from "@/util/util";
+
+const log = createLogger("WAVE:Element:Streamdown");
 import type { Atom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bundledLanguages, codeToHtml } from "shiki/bundle/web";
@@ -61,7 +64,7 @@ function CodeHighlight({ className = "", lang, text }: { className?: string; lan
                 if (!disposedRef.current && seq === seqRef.current) {
                     setHasError(true);
                 }
-                console.warn(`Shiki highlight failed for ${language}`, e);
+                log.warn("Shiki highlight failed", { language, error: String(e) });
             }
         },
         []

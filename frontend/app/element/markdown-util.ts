@@ -4,7 +4,10 @@
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { getWebServerEndpoint } from "@/util/endpoints";
-import { formatRemoteUri } from "@/util/waveutil";
+import { createLogger } from "@/util/logger-factory";
+import {
+
+const log = createLogger("WAVE:Element:MarkdownUtil"); formatRemoteUri } from "@/util/waveutil";
 import parseSrcSet from "parse-srcset";
 
 export type MarkdownContentBlockType = {
@@ -167,7 +170,7 @@ export const resolveRemoteFile = async (filepath: string, resolveOpts: MarkdownR
         usp.set("path", remoteUri);
         return getWebServerEndpoint() + "/wave/stream-file?" + usp.toString();
     } catch (err) {
-        console.warn("Failed to resolve remote file:", filepath, err);
+        log.warn("Failed to resolve remote file", { filepath, error: String(err) });
         return null;
     }
 };
