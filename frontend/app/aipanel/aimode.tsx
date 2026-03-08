@@ -10,7 +10,7 @@ import { cn, fireAndForget, makeIconClass } from "@/util/util";
 import { useAtomValue } from "jotai";
 import { memo, useRef, useState } from "react";
 import { getModeDisplayName, hasEmojiInString } from "./ai-utils";
-import { useAIModeSections, type ConfigSection } from "./hooks/use-ai-mode-sections";
+import { useAIModeSections, type ConfigSection, type AIModeConfigWithMode } from "./hooks/use-ai-mode-sections";
 import { WaveAIModel } from "./waveai-model";
 
 const logConfig = createLogger("WaveAI:Config");
@@ -61,84 +61,7 @@ const AIModeMenuItem = memo(({ config, isSelected, isDisabled, isPremiumDisabled
 
 AIModeMenuItem.displayName = "AIModeMenuItem";
 
-interface ConfigSection {
-    sectionName: string;
-    configs: AIModeConfigWithMode[];
-    isIncompatible?: boolean;
-    noTelemetry?: boolean;
-}
-
-function computeCompatibleSections(
-    currentMode: string,
-    aiModeConfigs: Record<string, AIModeConfigType>,
-    waveProviderConfigs: AIModeConfigWithMode[],
-    otherProviderConfigs: AIModeConfigWithMode[]
-): ConfigSection[] {
-    const currentConfig = aiModeConfigs[currentMode];
-    const allConfigs = [...waveProviderConfigs, ...otherProviderConfigs];
-
-    if (!currentConfig) {
-        return [{ sectionName: "Incompatible Modes", configs: allConfigs, isIncompatible: true }];
-    }
-
-    const currentSwitchCompat = currentConfig["ai:switchcompat"] || [];
-    const compatibleConfigs: AIModeConfigWithMode[] = [{ ...currentConfig, mode: currentMode }];
-    const incompatibleConfigs: AIModeConfigWithMode[] = [];
-
-    if (currentSwitchCompat.length === 0) {
-        allConfigs.forEach((config) => {
-            if (config.mode !== currentMode) {
-                incompatibleConfigs.push(config);
-            }
-        });
-    } else {
-        allConfigs.forEach((config) => {
-            if (config.mode === currentMode) return;
-
-            const configSwitchCompat = config["ai:switchcompat"] || [];
-            const hasMatch = currentSwitchCompat.some((currentTag: string) => configSwitchCompat.includes(currentTag));
-
-            if (hasMatch) {
-                compatibleConfigs.push(config);
-            } else {
-                incompatibleConfigs.push(config);
-            }
-        });
-    }
-
-    const sections: ConfigSection[] = [];
-    const compatibleSectionName = compatibleConfigs.length === 1 ? "Current" : "Compatible Modes";
-    sections.push({ sectionName: compatibleSectionName, configs: compatibleConfigs });
-
-    if (incompatibleConfigs.length > 0) {
-        sections.push({ sectionName: "Incompatible Modes", configs: incompatibleConfigs, isIncompatible: true });
-    }
-
-    return sections;
-}
-
-function computeWaveCloudSections(
-    waveProviderConfigs: AIModeConfigWithMode[],
-    otherProviderConfigs: AIModeConfigWithMode[],
-    telemetryEnabled: boolean
-): ConfigSection[] {
-    const sections: ConfigSection[] = [];
-
-    if (waveProviderConfigs.length > 0) {
-        sections.push({
-            sectionName: "Wave AI Cloud",
-            configs: waveProviderConfigs,
-            noTelemetry: !telemetryEnabled,
-        });
-    }
-    if (otherProviderConfigs.length > 0) {
-        sections.push({ sectionName: "Custom", configs: otherProviderConfigs });
-    }
-
-    return sections;
-}
-
-interface AIModeDropdownProps {
+interface AIModeDropdownProps{
     compatibilityMode?: boolean;
 }
 
