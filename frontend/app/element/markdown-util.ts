@@ -5,10 +5,11 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { getWebServerEndpoint } from "@/util/endpoints";
 import { createLogger } from "@/util/logger-factory";
-import {
-
-const log = createLogger("WAVE:Element:MarkdownUtil"); formatRemoteUri } from "@/util/waveutil";
+import { formatRemoteUri } from "@/util/waveutil";
 import parseSrcSet from "parse-srcset";
+import DOMPurify from "dompurify";
+
+const log = createLogger("WAVE:Element:MarkdownUtil");
 
 export type MarkdownContentBlockType = {
     type: string;
