@@ -1419,9 +1419,7 @@ export class LayoutModel {
                     pixelToSizeRatio,
                 };
             } else {
-                console.error(
-                    "Invalid resize handle, cannot get the additional properties for the nodes in the resize handle properties."
-                );
+                log.error("Invalid resize handle, cannot get the additional properties for the nodes in the resize handle properties");
                 return;
             }
         }
