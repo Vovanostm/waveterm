@@ -87,7 +87,7 @@ todos:
     dependencies: [create-logger-core, add-trace-support, add-log-filtering]
   - id: update-agents-md
     content: "Document logging best practices in AGENTS.md"
-    status: pending
+    status: completed
     dependencies: [create-logging-utility]
   - id: verify-all-migrations
     content: "Verify all 75+ files successfully migrated, no raw console.log remaining"
