@@ -8,8 +8,9 @@ import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { createLogger } from "@/util/logger-factory";
 import { cn, fireAndForget, makeIconClass } from "@/util/util";
 import { useAtomValue } from "jotai";
-import { memo, useMemo, useRef, useState } from "react";
-import { getFilteredAIModeConfigs, getModeDisplayName, hasEmojiInString } from "./ai-utils";
+import { memo, useRef, useState } from "react";
+import { getModeDisplayName, hasEmojiInString } from "./ai-utils";
+import { useAIModeSections, type ConfigSection } from "./hooks/use-ai-mode-sections";
 import { WaveAIModel } from "./waveai-model";
 
 const logConfig = createLogger("WaveAI:Config");
@@ -149,25 +150,17 @@ export const AIModeDropdown = memo(({ compatibilityMode = false }: AIModeDropdow
     const widgetContextEnabled = useAtomValue(model.widgetAccessAtom);
     const hasPremium = useAtomValue(model.hasPremiumAtom);
     const showCloudModes = useAtomValue(getSettingsKeyAtom("waveai:showcloudmodes"));
-    const telemetryEnabled = useAtomValue(getSettingsKeyAtom("telemetry:enabled")) ?? false;
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const { waveProviderConfigs, otherProviderConfigs } = getFilteredAIModeConfigs(
+    const sections: ConfigSection[] = useAIModeSections({
+        compatibilityMode,
+        currentMode,
         aiModeConfigs,
         showCloudModes,
-        model.inBuilder,
+        inBuilder: model.inBuilder,
         hasPremium,
-        currentMode
-    );
-
-    const sections: ConfigSection[] = useMemo(
-        () =>
-            compatibilityMode
-                ? computeCompatibleSections(currentMode, aiModeConfigs, waveProviderConfigs, otherProviderConfigs)
-                : computeWaveCloudSections(waveProviderConfigs, otherProviderConfigs, telemetryEnabled),
-        [compatibilityMode, currentMode, aiModeConfigs, waveProviderConfigs, otherProviderConfigs, telemetryEnabled]
-    );
+    });
 
     const showSectionHeaders = compatibilityMode || sections.length > 1;
 
