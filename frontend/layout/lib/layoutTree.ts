@@ -6,14 +6,14 @@ import { createLogger } from "@/util/logger-factory";
 import {
     addChildAt,
     addIntermediateNode,
-
-const log = createLogger("WAVE:Layout:Tree");
     findInsertLocationFromIndexArr,
     findNextInsertLocation,
     findNode,
     findParent,
     removeChild,
 } from "./layoutNode";
+
+const log = createLogger("WAVE:Layout:Tree");
 import {
     DefaultNodeSize,
     DropDirection,
