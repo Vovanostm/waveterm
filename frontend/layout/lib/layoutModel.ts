@@ -457,10 +457,7 @@ export class LayoutModel {
                 if (leaf) {
                     await this.closeNode(leaf.id);
                 } else {
-                    console.error(
-                        "Cannot apply eventbus layout action DeleteNode, could not find leaf node with blockId",
-                        action.blockid
-                    );
+                    log.error("Cannot apply eventbus layout action DeleteNode, could not find leaf node with blockId", undefined, { blockId: action.blockid });
                 }
                 break;
             }
@@ -493,10 +490,7 @@ export class LayoutModel {
             case LayoutTreeActionType.ReplaceNode: {
                 const targetNode = this?.getNodeByBlockId(action.targetblockid);
                 if (!targetNode) {
-                    console.error(
-                        "Cannot apply eventbus layout action ReplaceNode, could not find target node with blockId",
-                        action.targetblockid
-                    );
+                    log.error("Cannot apply eventbus layout action ReplaceNode, could not find target node with blockId", undefined, { targetBlockId: action.targetblockid });
                     break;
                 }
                 const replaceAction: LayoutTreeReplaceNodeAction = {
@@ -512,10 +506,7 @@ export class LayoutModel {
             case LayoutTreeActionType.SplitHorizontal: {
                 const targetNode = this?.getNodeByBlockId(action.targetblockid);
                 if (!targetNode) {
-                    console.error(
-                        "Cannot apply eventbus layout action SplitHorizontal, could not find target node with blockId",
-                        action.targetblockid
-                    );
+                    log.error("Cannot apply eventbus layout action SplitHorizontal, could not find target node with blockId", undefined, { targetBlockId: action.targetblockid });
                     break;
                 }
                 if (action.position != "before" && action.position != "after") {
@@ -537,10 +528,7 @@ export class LayoutModel {
             case LayoutTreeActionType.SplitVertical: {
                 const targetNode = this?.getNodeByBlockId(action.targetblockid);
                 if (!targetNode) {
-                    console.error(
-                        "Cannot apply eventbus layout action SplitVertical, could not find target node with blockId",
-                        action.targetblockid
-                    );
+                    log.error("Cannot apply eventbus layout action SplitVertical, could not find target node with blockId", undefined, { targetBlockId: action.targetblockid });
                     break;
                 }
                 if (action.position != "before" && action.position != "after") {
