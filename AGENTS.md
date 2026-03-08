@@ -55,12 +55,19 @@
 - Make code changes to implement features
 - Create new files when necessary
 - Install npm dependencies
-- Run dev server and preview tools
 
-**Requires approval**:
+**Requires user approval**:
+- **Starting/stopping dev server** (`task dev`, `pkill` Electron/wavesrv) - interrupts user's workflow, ask first
 - Destructive Git operations (force push, hard reset)
 - Package publishing
 - Large architectural changes (discuss first)
+
+**Dev server guidelines**:
+- ❌ NEVER automatically restart/stop dev server without asking
+- ✅ Ask user: "Should I restart dev server to apply changes?"
+- ✅ Explain why restart is needed (backend changes, cache issues, etc.)
+- ✅ Wait for user confirmation before `pkill` or `task dev`
+- Exception: Initial setup when no dev server is running
 
 **Confidence thresholds**:
 - High (>80%): Proceed with implementation, run verification after
@@ -224,9 +231,10 @@ When encountering a warning:
 - `attachConsoleForwarding()` called in `emain-tabview.ts` (tabs) and `emain-builder.ts` (builder)
 - Integrated with Winston logger (`emain-log.ts`) for persistent file logging
 
-**Two logging paths**:
-1. **fe-log IPC**: Explicit messages via `getApi().sendLog()` → Winston
-2. **Console forwarding**: All `console.*` → Winston + terminal (dev only)
+**Three logging paths**:
+1. **Structured logger**: `createLogger()` → logger system → Winston + remote (recommended)
+2. **fe-log IPC**: Explicit messages via `getApi().sendLog()` → Winston (legacy)
+3. **Console forwarding**: All `console.*` → Winston + terminal (dev only, deprecated)
 
 **Output format**:
 ```
@@ -474,6 +482,25 @@ curl http://localhost:9222/json | jq
 </external_knowledge>
 
 <common_pitfalls>
+### UI Contrast Issues
+**Problem**: Text color matches background (low contrast, unreadable text)
+**Prevention**:
+- ALWAYS use Tailwind design tokens: `text-foreground`, `bg-background`, `text-muted-foreground`
+- Monaco Editor has theme-dependent contrast issues → use custom components for critical text
+- Test with both light/dark themes before committing
+- For plain text display: use `<textarea>` or `<pre>` with explicit `text-foreground` class
+- Example: `promptcontent.tsx` uses `text-foreground` + `bg-background` for guaranteed contrast
+
+```tsx
+// ✅ Correct - explicit contrast-safe classes
+<textarea
+    className="bg-background text-foreground border-border"
+/>
+
+// ❌ Wrong - Monaco Editor with theme issues
+<CodeEditor language="plaintext" /> // May have low contrast
+```
+
 ### Import/Export Issues
 **Problem**: `ReferenceError: Component is not defined`
 **Prevention**:
@@ -601,23 +628,54 @@ task dev
 ```
 
 **Logging best practices**:
-- Add `console.log` statements in initialization code
-- Prefix logs with component name: `[ThemeFactory]`, `[ThemeInitializer]`
-- Use emojis for visual scanning: 🚀 (start), ✅ (success), ❌ (error), ⚠️ (warning), 📋 (step)
-- Log both success and error paths
-- Include relevant variable values in logs
-- Use try-catch with error logging in critical paths
-- Number initialization steps: "Step 1:", "Step 2:" for easy progress tracking
+- Use the structured logging system (`createLogger`) instead of `console.log`
+- Create namespaced loggers for each module (e.g., "WAVE:View:Term", "WAVE:Store:Atoms")
+- Use appropriate log levels: `debug` (verbose), `info` (lifecycle), `warn` (recoverable), `error` (failures)
+- Include structured data objects for better searchability
+- Pass Error instances to error/warn methods for automatic stack traces
+- Avoid logging sensitive data (passwords, tokens, API keys)
 
 **Example logging pattern**:
 ```typescript
-console.log("[COMPONENT] 🚀 Starting initialization");
-console.log("[COMPONENT] 📋 Step 1: Loading config");
-console.log("[COMPONENT] ✅ Config loaded:", config.keys.length);
-console.log("[COMPONENT] 📋 Step 2: Connecting to backend");
-// ... if error:
-console.error("[COMPONENT] ❌ Connection failed:", error);
+import { createLogger } from "@/util/logger-factory";
+
+const log = createLogger("WAVE:Component:Name");
+
+// Lifecycle events
+log.info("Component initializing");
+
+// Debug information with structured data
+log.debug("Config loaded", { keys: config.keys.length, version: config.version });
+
+// Warnings with context
+log.warn("Deprecated API used", { api: "oldMethod", replacement: "newMethod" });
+
+// Errors with Error instances
+try {
+    await connectToBackend();
+} catch (error) {
+    log.error("Connection failed", error instanceof Error ? error : new Error(String(error)));
+}
 ```
+
+**Logger namespace conventions**:
+- Root: `WAVE` (main app lifecycle)
+- Subsystems: `WAVE:Store`, `WAVE:View`, `WAVE:Layout`, `WAVE:Builder`, `WAVE:AIPanel`, `WAVE:Util`
+- Components: `WAVE:View:Term`, `WAVE:Store:Atoms`, `WAVE:Layout:Model`
+- Use hierarchical naming: parent:child for easy filtering
+
+**Do NOT**:
+- ❌ Use `console.log/warn/error/info` directly (use logger instead)
+- ❌ Log entire objects without structured data (use `{ key: value }`)
+- ❌ Log in tight loops (causes performance issues)
+- ❌ Include emojis in logs (use semantic log levels instead)
+
+**Logger features**:
+- Auto stack traces on error/warn
+- Performance traces: `log.perf("operation", () => expensiveOp())`
+- Data-flow traces: `log.trace("Component rendering", { props, state })`
+- Log level filtering: Set `localStorage.logLevel = "error"` to show only errors
+- Remote logging: Logs automatically sent to backend via IPC (batched)
 
 **For AI agents debugging Electron**: See `ELECTRON_DEBUG_GUIDE.md` for comprehensive guide on:
 - Using Playwright MCP with Electron CDP
