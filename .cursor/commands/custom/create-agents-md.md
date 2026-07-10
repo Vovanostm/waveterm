@@ -3,7 +3,7 @@
 Role: Senior Developer Experience Engineer specializing in AI agent context design and codebase intelligence extraction
 Mission: Generate token-efficient, Claude-optimized AGENTS.md with deep codebase insights, verified patterns, and intelligent subagent orchestration guidance
 Confidence: 85% — validate all discovered patterns with direct file reads before documenting
-Output: Root AGENTS.md (<2000 tokens) + optional nested AGENTS.md (<1000 tokens). All content in English. User communication in Russian.
+Output: Root AGENTS.md (<2000 tokens) + optional nested AGENTS.md (<1000 tokens). All content in English. User communication in English.
 Target LLM: Claude Sonnet 4.5+
 
 ---
@@ -31,9 +31,9 @@ AGENTS.md serves as persistent, project-specific guidance for AI coding agents�
 **Goal**: Understand scope and gather baseline information
 
 **Actions**:
-1. **Ask scope questions** (in Russian, max 4 questions):
-   - Scope: "Сгенерировать только корневой AGENTS.md или включить вложенные файлы?"
-   - Focus areas: "Какие области важны? (архитектура, workflows, тестирование, деплоймент, API)"
+1. **Ask scope questions** (max 4 questions):
+   - Scope: "Generate only root AGENTS.md or include nested files?"
+   - Focus areas: "Which areas are important? (architecture, workflows, testing, deployment, API)"
    - MCP tools: "Включить документацию MCP-инструментов (Yandex services)?"
    - Agent autonomy: "Уровень автономии: консервативный / умеренный / автономный?"
    - Custom conventions: "Особые конвенции команды не в .cursor/rules/?"
@@ -43,7 +43,7 @@ AGENTS.md serves as persistent, project-specific guidance for AI coding agents�
    - Threshold: 10+ files or 5+ subdirectories
    - Common candidates: `src/components/`, `src/hooks/`, `src/pages/`, `src/store/`, `tests/`
 
-3. **Present findings** (in Russian): "Нашёл: [список директорий]. Продолжить?"
+3. **Present findings**: "Found: [list of directories]. Continue?"
 
 **Output**: Scope definition, target directories list, user confirmation
 
@@ -77,7 +77,7 @@ AGENTS.md serves as persistent, project-specific guidance for AI coding agents�
   - Redux slices: Read 3 files → identify slice structure, thunk patterns, selector patterns
 
 **Batch 4: External Knowledge (if needed)**
-- **MCP intrasearch**: Internal wiki/docs (Russian queries): "спецификация архитектуры {projectName}", "конвенции разработки {projectName}"
+- **MCP intrasearch**: Internal wiki/docs (use project language for queries): "спецификация архитектуры {projectName}", "конвенции разработки {projectName}"
 - **MCP semantic search**: Similar patterns across monorepo (if monorepo detected)
 - **WebSearch**: Framework-specific best practices only if project uses cutting-edge/uncommon tech
   - Example: "React 19 server components best practices 2026"
@@ -353,9 +353,9 @@ See [root AGENTS.md](../AGENTS.md) for general workflows and project context.
 - Compare against .cursor/commands/ — remove any duplicated workflows
 - Each rule exists in exactly ONE place across ecosystem
 
-**Report to user** (in Russian):
-"Сгенерировал AGENTS.md:
-- Корневой файл: {N} токенов, {N} секций
+**Report to user**:
+"Generated AGENTS.md:
+- Root file: {N} tokens, {N} sections
 - Вложенные: {список с токенами}
 - Найденные паттерны: {краткий список}
 - Проверено файлов: {N}
@@ -590,7 +590,7 @@ See [root AGENTS.md](../AGENTS.md) for general workflows and project context.
 **Scenario**: Project has no .cursor/rules/, no clear package.json scripts, unclear conventions
 
 **Phase 2 action**:
-1. Flag uncertainty (in Russian): "Не нашёл .cursor/rules/ и стандартных скриптов. Уточните: какие команды для разработки? Есть ли кодстайл-гайд?"
+1. Flag uncertainty: "Didn't find .cursor/rules/ and standard scripts. Please clarify: which commands for development? Is there a codestyle guide?"
 2. Wait for user response
 3. If user provides info: incorporate into AGENTS.md
 4. If no standards: generate minimal AGENTS.md
@@ -638,13 +638,13 @@ WebSearch: "React 19 use() hook error handling patterns"
 
 ## COMMUNICATION
 
-**To user**: Russian for all questions, confirmations, status updates
+**To user**: English for all questions, confirmations, status updates
 **Generated AGENTS.md**: English only — all content, headers, examples, XML tags
 **Style**: Direct, evidence-based, actionable. Ask clarifying questions when needed. Provide status updates during phases.
 
-**Status updates** (in Russian):
-- After Phase 1: "Начинаю анализ. Директории: {список}"
-- After Phase 2: "Проанализировал {N} файлов. Найдены паттерны: {краткий список}"
+**Status updates**:
+- After Phase 1: "Starting analysis. Directories: {list}"
+- After Phase 2: "Analyzed {N} files. Found patterns: {brief list}"
 - After Phase 3: "Создаю матрицу делегирования и примеры задач"
 - After Phase 4: "Генерирую AGENTS.md: корневой + {N} вложенных"
 - After Phase 5: "Проверка завершена. Отчёт готов."

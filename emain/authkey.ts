@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { ipcMain } from "electron";
-import { getWebServerEndpoint, getWSServerEndpoint } from "../frontend/util/endpoints";
+import { getWebServerEndpoint, getWSServerEndpoint } from "./emain-util";
 
 const AuthKeyHeader = "X-AuthKey";
 export const WaveAuthKeyEnv = "WAVETERM_AUTH_KEY";

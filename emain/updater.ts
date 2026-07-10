@@ -7,9 +7,9 @@ import { readFileSync } from "fs";
 import path from "path";
 import YAML from "yaml";
 import { RpcApi } from "../frontend/app/store/wshclientapi";
-import { isDev } from "../frontend/util/isdev";
 import { fireAndForget } from "../frontend/util/util";
 import { setUserConfirmedQuit } from "./emain-activity";
+import { isDev } from "./emain-platform";
 import { delay } from "./emain-util";
 import { focusedWaveWindow, getAllWaveWindows } from "./emain-window";
 import { ElectronWshClient } from "./emain-wsh";
@@ -211,7 +211,7 @@ export class Updater {
 }
 
 export function getResolvedUpdateChannel(): string {
-    return isDev() ? "dev" : (autoUpdater.channel ?? "latest");
+    return isDev ? "dev" : (autoUpdater.channel ?? "latest");
 }
 
 ipcMain.on("install-app-update", () => fireAndForget(updater?.promptToInstallUpdate.bind(updater)));
@@ -228,7 +228,7 @@ let autoUpdateLock = false;
  * Configures the auto-updater based on the user's preference
  */
 export async function configureAutoUpdater() {
-    if (isDev()) {
+    if (isDev) {
         console.log("skipping auto-updater in dev mode");
         return;
     }

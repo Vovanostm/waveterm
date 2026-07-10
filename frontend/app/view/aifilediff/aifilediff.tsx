@@ -5,11 +5,14 @@ import type { BlockNodeModel } from "@/app/block/blocktypes";
 import type { TabModel } from "@/app/store/tab-model";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
-import { base64ToString } from "@/util/util";
 import { DiffViewer } from "@/app/view/codeeditor/diffviewer";
 import { globalStore, WOS } from "@/store/global";
+import { createLogger } from "@/util/logger-factory";
+import { base64ToString } from "@/util/util";
 import * as jotai from "jotai";
 import { useEffect } from "react";
+
+const log = createLogger("WAVE:View:AiFileDiff");
 
 type DiffData = {
     original: string;

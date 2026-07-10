@@ -1122,6 +1122,10 @@ declare global {
         "term:bellsound"?: boolean;
         "term:bellindicator"?: boolean;
         "term:durable"?: boolean;
+        "term:lineheight"?: number;
+        "term:letterspacing"?: number;
+        "term:fontligatures"?: boolean;
+        "term:minimumcontrast"?: number;
         "web:zoom"?: number;
         "web:hidenav"?: boolean;
         "web:partition"?: string;
@@ -1316,6 +1320,10 @@ declare global {
         "term:bellsound"?: boolean;
         "term:bellindicator"?: boolean;
         "term:durable"?: boolean;
+        "term:lineheight"?: number;
+        "term:letterspacing"?: number;
+        "term:fontligatures"?: boolean;
+        "term:minimumcontrast"?: number;
         "editor:minimapenabled"?: boolean;
         "editor:stickyscrollenabled"?: boolean;
         "editor:wordwrap"?: boolean;

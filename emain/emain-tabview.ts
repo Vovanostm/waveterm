@@ -1,12 +1,11 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { RpcApi } from "@/app/store/wshclientapi";
-import { adaptFromElectronKeyEvent, checkKeyPressed } from "@/util/keyutil";
-import { CHORD_TIMEOUT } from "@/util/sharedconst";
 import { Rectangle, shell, WebContentsView } from "electron";
-import { createNewWaveWindow, getWaveWindowById } from "emain/emain-window";
 import path from "path";
+import { RpcApi } from "../frontend/app/store/wshclientapi";
+import { adaptFromElectronKeyEvent, checkKeyPressed } from "../frontend/util/keyutil";
+import { CHORD_TIMEOUT } from "../frontend/util/sharedconst";
 import { configureAuthKeyRequestInjection } from "./authkey";
 import { setWasActive } from "./emain-activity";
 import { attachConsoleForwarding } from "./emain-console-forward";
@@ -19,6 +18,7 @@ import {
     shFrameNavHandler,
     shNavHandler,
 } from "./emain-util";
+import { createNewWaveWindow, getWaveWindowById } from "./emain-window";
 import { ElectronWshClient } from "./emain-wsh";
 
 function handleWindowsMenuAccelerators(
@@ -156,10 +156,10 @@ export class WaveTabView extends WebContentsView {
             this.isWaveReady = true;
         });
         wcIdToWaveTabMap.set(this.webContents.id, this);
-        
+
         // Forward all console.* from renderer to terminal
         attachConsoleForwarding(this.webContents, `tab:${this.webContents.id}`);
-        
+
         if (isDevVite) {
             this.webContents.loadURL(`${process.env.ELECTRON_RENDERER_URL}/index.html`);
         } else {

@@ -6,8 +6,11 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { atoms, getApi, globalStore } from "@/store/global";
 import * as WOS from "@/store/wos";
+import { createLogger } from "@/util/logger-factory";
 import { formatRelativeTime } from "@/util/util";
 import { useEffect, useState } from "react";
+
+const log = createLogger("WAVE:Builder:AppSelectionModal");
 
 const MaxAppNameLength = 50;
 const AppNameRegex = /^[a-zA-Z0-9_-]+$/;

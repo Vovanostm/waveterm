@@ -6,7 +6,10 @@ import { waveEventSubscribeSingle } from "@/app/store/wps";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { atoms, WOS } from "@/store/global";
+import { createLogger } from "@/util/logger-factory";
 import { atom, type PrimitiveAtom } from "jotai";
+
+const log = createLogger("WAVE:Builder:BuildPanelModel");
 
 export class BuilderBuildPanelModel {
     private static instance: BuilderBuildPanelModel | null = null;

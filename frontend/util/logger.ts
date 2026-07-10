@@ -113,11 +113,12 @@ export class Logger implements ILogger {
 
     trace(type: TraceType, data: any): void {
         switch (type) {
-            case "stack":
+            case "stack": {
                 const stack = this.traceCollector.captureStackTrace();
                 this.debug("Stack trace", { stack });
                 break;
-            case "performance":
+            }
+            case "performance": {
                 if (data.start) {
                     const traceId = this.traceCollector.startPerformanceTrace(data.label);
                     this.debug(`⏱️ Performance trace started: ${data.label}`, { traceId });
@@ -126,6 +127,7 @@ export class Logger implements ILogger {
                     this.info(`⏱️ ${data.label} took ${duration}ms`);
                 }
                 break;
+            }
             case "data-flow":
                 this.traceCollector.trackDataFlow(data.correlationId, data);
                 this.debug("📊 Data flow", data);

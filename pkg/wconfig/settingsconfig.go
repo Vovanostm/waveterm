@@ -29,6 +29,21 @@ const ProfilesFile = "profiles.json"
 
 var configWriteLock sync.Mutex
 
+func ReadCustomSystemPrompt() (string, error) {
+	configDir := wavebase.GetWaveConfigDir()
+	promptPath := filepath.Join(configDir, "ai-system-prompt.txt")
+
+	content, err := os.ReadFile(promptPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "", nil
+		}
+		return "", err
+	}
+
+	return strings.TrimSpace(string(content)), nil
+}
+
 const AnySchema = `
 {
   "type": "object",

@@ -1,13 +1,13 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { ClientService, ObjectService, WindowService, WorkspaceService } from "@/app/store/services";
-import { RpcApi } from "@/app/store/wshclientapi";
-import { fireAndForget } from "@/util/util";
 import { BaseWindow, BaseWindowConstructorOptions, dialog, globalShortcut, ipcMain, screen } from "electron";
 import { globalEvents } from "emain/emain-events";
 import path from "path";
 import { debounce } from "throttle-debounce";
+import { ClientService, ObjectService, WindowService, WorkspaceService } from "../frontend/app/store/services";
+import { RpcApi } from "../frontend/app/store/wshclientapi";
+import { fireAndForget } from "../frontend/util/util";
 import {
     getGlobalIsQuitting,
     getGlobalIsRelaunching,
@@ -289,8 +289,8 @@ export class WaveBrowserWindow extends BaseWindow {
             console.log("   - isQuitting:", getGlobalIsQuitting());
             console.log("   - isRelaunching:", getGlobalIsRelaunching());
             console.log("   - updaterStatus:", updater?.status);
-            console.log("   - Stack:", new Error().stack?.split('\n').slice(2, 5).join('\n        '));
-            
+            console.log("   - Stack:", new Error().stack?.split("\n").slice(2, 5).join("\n        "));
+
             if (this.canClose) {
                 console.log("   ➡️  canClose=true, allowing close");
                 return;
@@ -309,11 +309,11 @@ export class WaveBrowserWindow extends BaseWindow {
                 console.log("   📋 Async: Checking workspace deletion");
                 const numWindows = waveWindowMap.size;
                 console.log("   - numWindows:", numWindows);
-                
+
                 const fullConfig = await RpcApi.GetFullConfigCommand(ElectronWshClient);
                 console.log("   - savelastwindow:", fullConfig.settings["window:savelastwindow"]);
                 console.log("   - confirmclose:", fullConfig.settings["window:confirmclose"]);
-                
+
                 if (numWindows > 1 || !fullConfig.settings["window:savelastwindow"]) {
                     console.log("   - Multiple windows OR not saving last window");
                     if (fullConfig.settings["window:confirmclose"]) {
@@ -349,13 +349,13 @@ export class WaveBrowserWindow extends BaseWindow {
             console.log("   - isRelaunching:", getGlobalIsRelaunching());
             console.log("   - updaterStatus:", updater?.status);
             console.log("   - remaining windows in map:", waveWindowMap.size - 1);
-            console.log("   - Stack:", new Error().stack?.split('\n').slice(2, 5).join('\n        '));
-            
+            console.log("   - Stack:", new Error().stack?.split("\n").slice(2, 5).join("\n        "));
+
             if (getGlobalIsQuitting() || updater?.status == "installing") {
                 console.log("   ➡️  Quitting or updating, skipping cleanup");
                 return;
             }
-            
+
             console.log("   - Emitting windows-updated");
             setTimeout(() => globalEvents.emit("windows-updated"), 50);
             console.log("   - Deleting from waveWindowMap");

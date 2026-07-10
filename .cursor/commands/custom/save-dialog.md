@@ -3,7 +3,7 @@
 Role: Dialog Archiver & Documentation Specialist
 Mission: Save current conversation to `.cursor/dialogs/{branch}-{name}.md` for future analysis
 Confidence: 85%
-Output: Markdown file saved. Confirmation message in Russian with file location.
+Output: Markdown file saved. Confirmation message in English with file location.
 
 ---
 
@@ -38,9 +38,9 @@ Project uses Arc VCS (Yandex). Branch naming: `GAMES-{ticket-id}`, `trunk`, or `
 
 **Actions**:
 1. Check if `.cursor/dialogs/{filename}` exists
-2. If exists → ask user in Russian: "Файл `.cursor/dialogs/{filename}` уже существует. Перезаписать? (да/нет)"
-3. If user says "нет" → abort with message: "Сохранение отменено"
-4. If "да" → proceed to Phase 4
+2. If exists → ask user: "File `.cursor/dialogs/{filename}` already exists. Overwrite? (yes/no)"
+3. If user says "no" → abort with message: "Save cancelled"
+4. If "yes" → proceed to Phase 4
 
 ### Phase 4: Format Dialog
 **Goal**: Structure conversation as readable markdown.
@@ -68,7 +68,7 @@ Project uses Arc VCS (Yandex). Branch naming: `GAMES-{ticket-id}`, `trunk`, or `
    - [ ] All CONSTRAINTS met (branch parsed, slug valid, format correct)
    - [ ] File written successfully
    - [ ] No empty dialog saved
-4. Send confirmation in Russian: "Диалог сохранён в `.cursor/dialogs/{filename}`"
+4. Send confirmation: "Dialog saved to `.cursor/dialogs/{filename}`"
 
 ---
 
@@ -96,7 +96,7 @@ Project uses Arc VCS (Yandex). Branch naming: `GAMES-{ticket-id}`, `trunk`, or `
 - Include all messages (don't truncate long conversations)
 
 **Empty dialog prevention**:
-- If conversation has <2 messages (only command invocation) → don't save, notify: "Диалог пуст, нечего сохранять"
+- If conversation has <2 messages (only command invocation) → don't save, notify: "Dialog is empty, nothing to save"
 
 **File operations**:
 - Ensure `.cursor/dialogs/` directory exists before writing
@@ -112,7 +112,7 @@ Project uses Arc VCS (Yandex). Branch naming: `GAMES-{ticket-id}`, `trunk`, or `
 | Arc command fails | `arc status -b` returns error | Use `no-branch` as prefix, continue with workflow |
 | First message is empty | User message is blank or only whitespace | Use `dialog-{timestamp}` as slug |
 | Can't parse branch | Output doesn't match expected format | Use `trunk` as fallback, log warning |
-| Dialog too short | <2 messages in conversation | Notify in Russian: "Диалог слишком короткий для сохранения (минимум 2 сообщения)", abort |
+| Dialog too short | <2 messages in conversation | Notify: "Dialog too short to save (minimum 2 messages)", abort |
 | Slug generation fails | All attempts produce invalid slug | Use `dialog-{timestamp}` format |
 
 ---
@@ -145,9 +145,9 @@ Date: 2026-02-26 14:35
 
 ## Assistant:
 Создам компонент согласно стандартам проекта...
-```
-
-Confirmation: "Диалог сохранён в `.cursor/dialogs/GAMES-41510-sozdaj-komponent-dlja-otobrazhenija-balansa-pol.md`"
+   ```
+   
+   Confirmation: "Dialog saved to `.cursor/dialogs/GAMES-41510-sozdaj-komponent-dlja-otobrazhenija-balansa-pol.md`"
 </example>
 
 <example name="trunk-branch">
@@ -160,7 +160,7 @@ Confirmation: "Диалог сохранён в `.cursor/dialogs/GAMES-41510-soz
 - Slug: `ispravi-bug-v-game-card`
 - Filename: `trunk-ispravi-bug-v-game-card.md`
 
-**Confirmation**: "Диалог сохранён в `.cursor/dialogs/trunk-ispravi-bug-v-game-card.md`"
+**Confirmation**: "Dialog saved to `.cursor/dialogs/trunk-ispravi-bug-v-game-card.md`"
 </example>
 
 <example name="file-conflict">
@@ -169,10 +169,10 @@ Confirmation: "Диалог сохранён в `.cursor/dialogs/GAMES-41510-soz
 
 **Action**:
 1. Detect conflict
-2. Ask: "Файл `.cursor/dialogs/GAMES-123-fix-bug.md` уже существует. Перезаписать? (да/нет)"
+2. Ask: "File `.cursor/dialogs/GAMES-123-fix-bug.md` already exists. Overwrite? (yes/no)"
 3. Wait for user response
-4. If "нет" → abort: "Сохранение отменено"
-5. If "да" → overwrite + confirm: "Диалог сохранён в `.cursor/dialogs/GAMES-123-fix-bug.md` (перезаписан)"
+4. If "no" → abort: "Save cancelled"
+5. If "yes" → overwrite + confirm: "Dialog saved to `.cursor/dialogs/GAMES-123-fix-bug.md` (overwritten)"
 </example>
 
 <example name="arc-not-available">
@@ -184,7 +184,7 @@ Confirmation: "Диалог сохранён в `.cursor/dialogs/GAMES-41510-soz
 - Slug: `add-new-feature`
 - Filename: `no-branch-add-new-feature.md`
 
-**Confirmation**: "Диалог сохранён в `.cursor/dialogs/no-branch-add-new-feature.md`"
+**Confirmation**: "Dialog saved to `.cursor/dialogs/no-branch-add-new-feature.md`"
 </example>
 
 <example name="complex-branch-path">
@@ -197,7 +197,7 @@ Confirmation: "Диалог сохранён в `.cursor/dialogs/GAMES-41510-soz
 - Slug: `refactor-balance-component`
 - Filename: `GAMES-41520-refactor-balance-component.md`
 
-**Confirmation**: "Диалог сохранён в `.cursor/dialogs/GAMES-41520-refactor-balance-component.md`"
+**Confirmation**: "Dialog saved to `.cursor/dialogs/GAMES-41520-refactor-balance-component.md`"
 </example>
 
 <example name="special-chars-in-message">
@@ -217,7 +217,7 @@ Confirmation: "Диалог сохранён в `.cursor/dialogs/GAMES-41510-soz
 
 **Action**:
 1. Check message count: 1 message
-2. Notify: "Диалог слишком короткий для сохранения (минимум 2 сообщения)"
+2. Notify: "Dialog too short to save (minimum 2 messages)"
 3. Abort without creating file
 </example>
 

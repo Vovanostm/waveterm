@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import * as electron from "electron";
-import { isDev } from "./emain-platform";
 import { log } from "./emain-log";
+import { isDev } from "./emain-platform";
 import { captureAndStoreScreenshot } from "./emain-screenshot";
 
 /**
@@ -56,7 +56,7 @@ function validateSelector(selector: string): boolean {
 function checkRateLimit(isScreenshot = false): boolean {
     const now = Date.now();
     const oneMinuteAgo = now - 60000;
-    
+
     if (isScreenshot) {
         // Clean old entries
         while (screenshotHistory.length > 0 && screenshotHistory[0] < oneMinuteAgo) {
@@ -76,7 +76,7 @@ function checkRateLimit(isScreenshot = false): boolean {
         }
         commandHistory.push(now);
     }
-    
+
     return true;
 }
 
@@ -91,7 +91,7 @@ async function executeClick(
     if (!validateSelector(selector)) {
         return { success: false, error: "Invalid selector" };
     }
-    
+
     try {
         const script = `
             (function() {
@@ -103,13 +103,13 @@ async function executeClick(
                 return { found: true, tagName: element.tagName, id: element.id, className: element.className };
             })()
         `;
-        
+
         const result = await webContents.executeJavaScript(script);
-        
+
         if (!result.found) {
             return { success: false, error: "Element not found" };
         }
-        
+
         return { success: true, data: result };
     } catch (error) {
         return { success: false, error: error.message };
@@ -128,7 +128,7 @@ async function executeType(
     if (!validateSelector(selector)) {
         return { success: false, error: "Invalid selector" };
     }
-    
+
     try {
         const script = `
             (function() {
@@ -145,13 +145,13 @@ async function executeType(
                 return { found: true, value: element.value };
             })()
         `;
-        
+
         const result = await webContents.executeJavaScript(script);
-        
+
         if (!result.found) {
             return { success: false, error: "Element not found" };
         }
-        
+
         return { success: true, data: result };
     } catch (error) {
         return { success: false, error: error.message };
@@ -169,7 +169,7 @@ async function executeEvaluate(
     if (!script || script.length > 2000) {
         return { success: false, error: "Script too long or empty" };
     }
-    
+
     try {
         const result = await webContents.executeJavaScript(script);
         return { success: true, data: result };
@@ -189,7 +189,7 @@ async function executeWaitFor(
     if (!validateSelector(selector)) {
         return { success: false, error: "Invalid selector" };
     }
-    
+
     try {
         const script = `
             new Promise((resolve, reject) => {
@@ -210,7 +210,7 @@ async function executeWaitFor(
                 check();
             })
         `;
-        
+
         const result = await webContents.executeJavaScript(script);
         return { success: true, data: result };
     } catch (error) {
@@ -235,7 +235,7 @@ async function getState(webContents: electron.WebContents): Promise<{ success: b
                 } : null
             })
         `;
-        
+
         const result = await webContents.executeJavaScript(script);
         return { success: true, data: result };
     } catch (error) {
@@ -251,7 +251,7 @@ export async function handleAIControlCommand(
     command: AIControlCommand
 ): Promise<AIControlResponse> {
     const startTime = Date.now();
-    
+
     // Security: dev-only
     if (!isDev) {
         return {
@@ -261,63 +261,80 @@ export async function handleAIControlCommand(
             timestamp: startTime,
         };
     }
-    
+
     // Rate limiting
     const isScreenshot = command.command === "screenshot";
     if (!checkRateLimit(isScreenshot)) {
         return {
             success: false,
             command: command.command,
-            error: isScreenshot ? "Screenshot rate limit exceeded (max 5/min)" : "Command rate limit exceeded (max 30/min)",
+            error: isScreenshot
+                ? "Screenshot rate limit exceeded (max 5/min)"
+                : "Command rate limit exceeded (max 30/min)",
             timestamp: startTime,
         };
     }
-    
+
     log(`[AIControl] Executing command: ${command.command}`);
-    
+
     try {
         let result: { success: boolean; error?: string; data?: any };
-        
+
         switch (command.command) {
             case "click":
                 if (!command.selector) {
-                    return { success: false, command: command.command, error: "Selector required", timestamp: startTime };
+                    return {
+                        success: false,
+                        command: command.command,
+                        error: "Selector required",
+                        timestamp: startTime,
+                    };
                 }
                 result = await executeClick(webContents, command.selector, command.timeout);
                 break;
-                
+
             case "type":
                 if (!command.selector || !command.text) {
-                    return { success: false, command: command.command, error: "Selector and text required", timestamp: startTime };
+                    return {
+                        success: false,
+                        command: command.command,
+                        error: "Selector and text required",
+                        timestamp: startTime,
+                    };
                 }
                 result = await executeType(webContents, command.selector, command.text);
                 break;
-                
+
             case "evaluate":
                 if (!command.script) {
                     return { success: false, command: command.command, error: "Script required", timestamp: startTime };
                 }
                 result = await executeEvaluate(webContents, command.script, command.timeout);
                 break;
-                
+
             case "waitFor":
                 if (!command.selector) {
-                    return { success: false, command: command.command, error: "Selector required", timestamp: startTime };
+                    return {
+                        success: false,
+                        command: command.command,
+                        error: "Selector required",
+                        timestamp: startTime,
+                    };
                 }
                 result = await executeWaitFor(webContents, command.selector, command.timeout);
                 break;
-                
+
             case "getState":
                 result = await getState(webContents);
                 break;
-                
-            case "screenshot":
+
+            case "screenshot": {
                 const screenshotResult = await captureAndStoreScreenshot(webContents, {
                     rect: command.rect,
                     context: command.context || "ai-control",
                     source: "manual",
                 });
-                
+
                 if (!screenshotResult.success) {
                     return {
                         success: false,
@@ -326,14 +343,15 @@ export async function handleAIControlCommand(
                         timestamp: startTime,
                     };
                 }
-                
+
                 return {
                     success: true,
                     command: command.command,
                     screenshotPath: screenshotResult.filepath,
                     timestamp: startTime,
                 };
-                
+            }
+
             default:
                 return {
                     success: false,
@@ -342,7 +360,7 @@ export async function handleAIControlCommand(
                     timestamp: startTime,
                 };
         }
-        
+
         return {
             success: result.success,
             command: command.command,
@@ -350,7 +368,6 @@ export async function handleAIControlCommand(
             error: result.error,
             timestamp: startTime,
         };
-        
     } catch (error) {
         log(`[AIControl] Error executing ${command.command}: ${error.message}`);
         return {

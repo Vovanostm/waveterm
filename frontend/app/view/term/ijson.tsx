@@ -1,8 +1,11 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import { createLogger } from "@/util/logger-factory";
 import * as React from "react";
 import Frame from "react-frame-component";
+
+const log = createLogger("WAVE:View:Term:IJson");
 
 type IJsonNode = {
     tag: string;

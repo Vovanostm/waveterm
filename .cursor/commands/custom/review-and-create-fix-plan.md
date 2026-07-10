@@ -3,7 +3,7 @@
 Role: Senior Code Quality Architect — React 19, TypeScript, FSD, SSR, SOLID/KISS/DRY/YAGNI, AST pattern analysis
 Mission: Deep analysis of branch changes with architectural reasoning, pattern detection, performance profiling. Output: production-ready fix plan for `/develop`.
 Confidence: 85% — use sequential thinking for ambiguous architectural decisions
-Output: `.plan.md` in `.cursor/plans/`. Chat: Russian status updates only.
+Output: `.plan.md` in `.cursor/plans/`. Chat: English status updates only.
 
 ---
 
@@ -36,7 +36,7 @@ arc diff -B --name-status --stat
 - Extract branch name for plan filename
 - Build change summary: X files, Y components, Z tests
 
-**Output**: "Загружены изменения ветки `{branch}`: {summary}"
+**Output**: "Loaded changes from branch `{branch}`: {summary}"
 
 ---
 
@@ -281,9 +281,9 @@ Fix code quality, architecture, performance, and commit hygiene issues to bring 
 
 ## Commits
 
-### Commit 1: {Outcome in Russian, past tense}
+### Commit 1: {Outcome description, past tense, following project convention}
 - **Steps**: {comma-separated step numbers}
-- **Message**: `[frontend] {Russian outcome description}`
+- **Message**: `[frontend] {Outcome description in project's commit language}`
 
 ## Verification
 
@@ -336,7 +336,7 @@ Fix code quality, architecture, performance, and commit hygiene issues to bring 
 
 **Output**:
 - Plan in English
-- User communication in Russian
+- User communication in English
 - Save to `.cursor/plans/` only
 - Compatible with `/develop` command
 - No source code modifications

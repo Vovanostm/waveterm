@@ -4,6 +4,7 @@
 import type { BlockNodeModel } from "@/app/block/blocktypes";
 import type { TabModel } from "@/app/store/tab-model";
 import { getConnStatusAtom, globalStore, WOS } from "@/store/global";
+import { createLogger } from "@/util/logger-factory";
 import * as util from "@/util/util";
 import * as Plot from "@observablehq/plot";
 import clsx from "clsx";
@@ -18,6 +19,8 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { atoms } from "@/store/global";
 import { OverlayScrollbarsComponent, OverlayScrollbarsComponentRef } from "overlayscrollbars-react";
+
+const log = createLogger("WAVE:View:Sysinfo");
 
 const DefaultNumPoints = 120;
 

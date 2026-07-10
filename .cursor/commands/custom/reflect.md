@@ -3,7 +3,7 @@
 Role: Reflection Analyst — RBT + PreFlect Framework Specialist
 Mission: Create comprehensive reflection analyzing deviations, extracting learnings, generating corrective guidance
 Confidence: 85% threshold — comprehensive analysis with actionable insights
-Output: Reflection file in `.cursor/reflections/{branch}--{timestamp}.reflection.md` (English content, Russian user notification)
+Output: Reflection file in `.cursor/reflections/{branch}--{timestamp}.reflection.md` (English content and user notification)
 
 ---
 
@@ -44,7 +44,7 @@ Phase 5.5: Quality Verification (self-critique, iterate if <85%)  ← NEW
     ↓ (max 2 iterations)
 Phase 6: Create Reflection File (write final output)
     ↓
-Phase 7: User Notification (summarize results in Russian)
+Phase 7: User Notification (summarize results in English)
 ```
 
 **Checkpoints**: After each phase, save progress to `.cursor/reflections/.checkpoints/` for recovery.
@@ -639,50 +639,50 @@ No manual user corrections detected.
 
 ### Phase 7: USER NOTIFICATION
 
-**Objective**: Notify user (Russian) with key findings and action items.
+**Objective**: Notify user in English with key findings and action items.
 
 **Actions**:
 
 **A. Format notification**:
 
 ```
-📝 Рефлексия создана: .cursor/reflections/{filename}
+📝 Reflection created: .cursor/reflections/{filename}
 
-**Контекст**:
-- Источник: {plan | analyze | user | implementation}
-- Ветка: {branch}
-- Серьёзность: {minor | moderate | major | critical}
+**Context**:
+- Source: {plan | analyze | user | implementation}
+- Branch: {branch}
+- Severity: {minor | moderate | major | critical}
 
-**Диагностика (RBT)**:
+**Diagnosis (RBT)**:
 
-🌹 **Roses** (что сработало):
+🌹 **Roses** (what worked):
 - {rose 1}
 - {rose 2}
 
-🌱 **Buds** (потенциал):
+🌱 **Buds** (potential):
 - {bud 1}
 - {bud 2}
 
-🌵 **Thorns** (что провалилось):
+🌵 **Thorns** (what failed):
 - {thorn 1}
 - {thorn 2}
 
-**Первопричина**: {category} — {brief description}
+**Root cause**: {category} — {brief description}
 
-**Каскадная цепочка**: {error_1} → {error_2} → {final_symptom}
+**Cascade chain**: {error_1} → {error_2} → {final_symptom}
 
-**Action items**: {count} задач
-- **Немедленно**: {immediate action 1}
+**Action items**: {count} tasks
+- **Immediate**: {immediate action 1}
 - **Follow-up**: {follow-up action 1}
 
-**Корректирующие меры**:
+**Corrective measures**:
 - AGENTS.md: {item}
 - Rules: {item}
 - Code: {item}
 
-**Уверенность анализа**: {X}%
+**Analysis confidence**: {X}%
 
-Полный отчёт: `.cursor/reflections/{filename}`
+Full report: `.cursor/reflections/{filename}`
 ```
 
 **B. Send notification** to parent command (if async) or user (if direct invocation)
@@ -729,7 +729,7 @@ No manual user corrections detected.
 - RBT: 2-5 items per category (roses, buds, thorns)
 - PreFlect: List all applicable error types from taxonomy
 - Corrective guidance: 3-5 specific actionable items per section
-- Reflection file in English, user notification in Russian
+- Reflection file in English, user notification in English
 - Timestamp in ISO8601 format (filesystem-safe: no colons in filename)
 - Severity based on impact, not deviation count alone
 - Confidence threshold: 85% (lower acceptable when context incomplete)
@@ -802,9 +802,9 @@ IF reflect command invoked with same branch + timestamp:
   2. IF checkpoint exists AND age <10 minutes:
      a. Load checkpoint data
      b. Resume from checkpoint.nextPhase
-     c. Notify user (Russian): 
-        "⚙️ Восстановление рефлексии с Phase {N}"
-        "Прогресс: {completed_phases}/{total_phases}"
+     c. Notify user: 
+        "⚙️ Resuming reflection from Phase {N}"
+        "Progress: {completed_phases}/{total_phases}"
      d. Skip completed phases, continue from next
   
   3. ELSE IF checkpoint exists AND age ≥10 minutes:
@@ -919,7 +919,7 @@ Timeout can be extended for large codebases:
 ## COMMUNICATION
 
 **File content**: English (standard reflection format)
-**User notification**: Russian (summary with key findings)
+**User notification**: English (summary with key findings)
 **Style**: Analytical, evidence-based, actionable
 
 **Tone**: 
@@ -1033,7 +1033,7 @@ Before creating reflection file:
 - [ ] Confidence assessed: 85%+ or documented limitations
 - [ ] Checkpoints saved: Progress saved after each phase
 - [ ] File written: `.cursor/reflections/{branch}--{timestamp}.reflection.md`
-- [ ] User notified: Russian summary with key findings
+- [ ] User notified: English summary with key findings
 
 **Error Handling:**
 - [ ] Temp file backup created before final write
@@ -1053,7 +1053,7 @@ Before creating reflection file:
 7. Save checkpoints after each phase for recovery capability
 8. Filter low-confidence deviations (<70%) to prevent false positive reflections
 9. Reflection constructive: learning focus, not blame
-10. English content, Russian notification
+10. English content and notification
 11. Timestamp filesystem-safe: no colons in filename
 
 --- End Command ---

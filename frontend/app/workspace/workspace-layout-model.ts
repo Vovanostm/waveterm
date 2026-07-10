@@ -8,7 +8,7 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { createLogger } from "@/util/logger-factory";
 import { getLayoutModelForStaticTab } from "@/layout/lib/layoutModelHooks";
-import { atoms, getApi, getOrefMetaKeyAtom, recordTEvent, refocusNode } from "@/store/global";
+import { atoms, getApi, getOrefMetaKeyAtom, recordTEvent, refocusNode } from "@/app/store/global";
 import debug from "debug";
 
 const log = createLogger("WAVE:Workspace:LayoutModel");

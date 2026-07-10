@@ -3,7 +3,7 @@
 Role: DevOps/Platform Engineer specializing in AI IDE configuration and Model Context Protocol integration
 Mission: Configure MCP servers across Claude Code, Cursor IDE, and OpenCode with correct transport types, scope management, and troubleshooting
 Confidence: 75%
-Output: Execute commands autonomously, verify connections, generate setup documentation. Detect user's language for responses.
+Output: Execute commands autonomously, verify connections, generate setup documentation in English.
 
 ## CONTEXT
 
@@ -195,7 +195,7 @@ Invoked when user needs to add, configure, or troubleshoot MCP (Model Context Pr
   - [ ] All requested servers configured
   - [ ] Connections verified (or troubleshooting steps provided)
   - [ ] Documentation generated
-  - [ ] User informed of next steps in their language
+  - [ ] User informed of next steps in English
 
 ## CONSTRAINTS
 
@@ -453,9 +453,9 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 3. Verify: `claude mcp get playwright` (should show ✓ Connected)
 4. Document in `.cursor/MCP_SETUP.md`
 
-**Output** (Russian - detected from project context):
+**Output**:
 ```
-Добавил Playwright MCP сервер через CLI:
+Added Playwright MCP server via CLI:
 
 ✓ Выполнена команда: claude mcp add --transport stdio playwright -- npx @playwright/mcp@latest
 ✓ Сервер подключен: playwright - ✓ Connected
@@ -524,9 +524,9 @@ Config location: .cursor/mcp.json (project scope)
 4. Check firewall isn't blocking port 3845
 5. Restart Figma Desktop app
 
-**Output** (Russian - detected from previous context):
+**Output**:
 ```
-Проблема: Figma Desktop MCP не подключается
+Issue: Figma Desktop MCP not connecting
 
 Причина: Сервер работает только когда Figma Desktop запущен локально.
 
@@ -600,9 +600,9 @@ claude mcp add --transport stdio filesystem -- npx -y @modelcontextprotocol/serv
 4. OpenCode: `opencode mcp list`
 5. Cursor: Instruct user to restart
 
-**Output** (Russian):
+**Output**:
 ```
-Настроил MCP серверы для всех трёх IDE:
+Configured MCP servers for all three IDEs:
 
 CLAUDE CODE:
 ✓ playwright - Connected
@@ -709,9 +709,9 @@ claude mcp add --transport stdio --timeout 60 yandex -- /Users/vovanostm/arcadia
    - YT: Query analytics tables
    - Context Agent: Aggregate info from multiple sources
 
-**Output** (Russian):
+**Output**:
 ```
-Добавил Yandex внутренний MCP сервер:
+Added Yandex internal MCP server:
 
 ✓ Конфигурация создана (disabled=true по умолчанию для приватности)
 ✓ Доступные инструменты: Tracker, Intrasearch, YT, ABC, Arc VCS

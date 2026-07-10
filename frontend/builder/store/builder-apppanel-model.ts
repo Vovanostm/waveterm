@@ -6,10 +6,13 @@ import { waveEventSubscribeSingle } from "@/app/store/wps";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { atoms, getApi, WOS } from "@/store/global";
+import { createLogger } from "@/util/logger-factory";
 import { base64ToString, stringToBase64 } from "@/util/util";
 import { atom, type Atom, type PrimitiveAtom } from "jotai";
 import type * as MonacoTypes from "monaco-editor";
 import { debounce } from "throttle-debounce";
+
+const log = createLogger("WAVE:Builder:AppPanelModel");
 
 export type TabType = "preview" | "files" | "code" | "secrets" | "configdata";
 

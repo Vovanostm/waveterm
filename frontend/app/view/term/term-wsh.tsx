@@ -8,10 +8,12 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { makeFeBlockRouteId } from "@/app/store/wshrouter";
 import { TermViewModel } from "@/app/view/term/term-model";
 import { bufferLinesToText } from "@/app/view/term/termutil";
+import { createLogger } from "@/util/logger-factory";
 import { isBlank } from "@/util/util";
 import debug from "debug";
 
 const dlog = debug("wave:vdom");
+const log = createLogger("WAVE:View:Term:Wsh");
 
 export class TermWshClient extends WshClient {
     blockId: string;
@@ -160,7 +162,7 @@ export class TermWshClient extends WshClient {
                 // after the lines have already been combined (because of potential wrapping)
                 // for now this isn't worth fixing, just noted
                 returnLines = lines.slice(lines.length - 1000);
-                returnStartLine = (totalLines - endBufferIndex) + (lines.length - 1000);
+                returnStartLine = totalLines - endBufferIndex + (lines.length - 1000);
             }
 
             return {

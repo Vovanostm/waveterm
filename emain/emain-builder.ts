@@ -1,12 +1,12 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { ClientService } from "@/app/store/services";
-import { RpcApi } from "@/app/store/wshclientapi";
 import { randomUUID } from "crypto";
 import { BrowserWindow } from "electron";
 import { globalEvents } from "emain/emain-events";
 import path from "path";
+import { ClientService } from "../frontend/app/store/services";
+import { RpcApi } from "../frontend/app/store/wshclientapi";
 import { attachConsoleForwarding } from "./emain-console-forward";
 import { getElectronAppBasePath, isDevVite, unamePlatform } from "./emain-platform";
 import { calculateWindowBounds, MinWindowHeight, MinWindowWidth } from "./emain-window";

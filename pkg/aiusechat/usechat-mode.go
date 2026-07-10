@@ -420,6 +420,12 @@ func ComputeResolvedAIModeConfigs(fullConfig wconfig.FullConfigType) map[string]
 }
 
 func broadcastAIModeConfigs(configs map[string]wconfig.AIModeConfigType) {
+	modelNames := make([]string, 0, len(configs))
+	for name := range configs {
+		modelNames = append(modelNames, name)
+	}
+	log.Printf("[AI:Config] 📡 Broadcasting %d AI mode configs: %v", len(configs), modelNames)
+	
 	update := wconfig.AIModeConfigUpdate{
 		Configs: configs,
 	}
@@ -428,4 +434,6 @@ func broadcastAIModeConfigs(configs map[string]wconfig.AIModeConfigType) {
 		Event: wps.Event_AIModeConfig,
 		Data:  update,
 	})
+	
+	log.Printf("[AI:Config] ✅ Broadcast complete")
 }

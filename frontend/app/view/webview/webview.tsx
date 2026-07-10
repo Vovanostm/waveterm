@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { BlockNodeModel } from "@/app/block/blocktypes";
-import type { TabModel } from "@/app/store/tab-model";
 import { Search, useSearch } from "@/app/element/search";
 import { createBlock, getApi, getBlockMetaKeyAtom, getSettingsKeyAtom, openLink } from "@/app/store/global";
 import { getSimpleControlShiftAtom } from "@/app/store/keymodel";
 import { ObjectService } from "@/app/store/services";
+import type { TabModel } from "@/app/store/tab-model";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import {
@@ -16,12 +16,15 @@ import {
 } from "@/app/suggestion/suggestion";
 import { WOS, globalStore } from "@/store/global";
 import { adaptFromReactOrNativeKeyEvent, checkKeyPressed } from "@/util/keyutil";
+import { createLogger } from "@/util/logger-factory";
 import { fireAndForget, useAtomValueSafe } from "@/util/util";
 import clsx from "clsx";
 import { WebviewTag } from "electron";
 import { Atom, PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import { Fragment, createRef, memo, useCallback, useEffect, useRef, useState } from "react";
 import "./webview.scss";
+
+const log = createLogger("WAVE:View:Webview");
 
 // User agent strings for mobile emulation
 const USER_AGENT_IPHONE =
@@ -928,7 +931,10 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 }
             }
         } catch (e) {
-            log.error("Failed to get webcontentsid / setzoomlevel (webview)", e instanceof Error ? e : new Error(String(e)));
+            log.error(
+                "Failed to get webcontentsid / setzoomlevel (webview)",
+                e instanceof Error ? e : new Error(String(e))
+            );
         }
     }, [model.webviewRef.current, domReady, zoomFactor]);
 

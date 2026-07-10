@@ -9,8 +9,11 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { WebView, WebViewModel } from "@/app/view/webview/webview";
 import * as services from "@/store/services";
+import { createLogger } from "@/util/logger-factory";
 import * as jotai from "jotai";
 import { memo, useEffect } from "react";
+
+const log = createLogger("WAVE:View:Tsunami");
 
 class TsunamiViewModel extends WebViewModel {
     shellProcFullStatus: jotai.PrimitiveAtom<BlockControllerRuntimeStatus>;

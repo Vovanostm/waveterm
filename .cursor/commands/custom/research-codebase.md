@@ -70,7 +70,7 @@ Typical scope: feature implementation, performance refactoring, bug fixes, archi
    - **Subagent C** (explore, medium): UI component tree (parent → target → children relationships)
    - **Subagent D** (explore, quick): Routing config and pages rendering target
 3. **Search external sources** (parallel MCP calls, same message as subagents):
-   - `intrasearch-search`: Wiki specs (Russian: "спецификация {feature}", "требования {feature}")
+   - `intrasearch-search`: Wiki specs (use project language for queries: "спецификация {feature}", "требования {feature}")
    - `semantic_code_search`: Similar patterns (filter: `s_language:"TypeScript"`, `s_project:"games/frontend"`)
 
 ### Phase 2: Transitive Dependency Analysis

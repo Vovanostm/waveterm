@@ -155,17 +155,17 @@ graph TD
 
 ### Phase 6: Test Plan Generation
 
-**Objective**: Create structured checklist-style test plan **in Russian language**.
+**Objective**: Create structured checklist-style test plan in the project's target language (Russian for this project's QA engineers).
 
 **Actions**:
-1. Generate test plan sections (all in Russian):
-   - **Краткое описание**: Brief description of what was changed and why (1-2 sentences)
-   - **Граф зависимостей**: Mermaid diagram from Phase 2
+1. Generate test plan sections (using project's target language - Russian for this project):
+   - **Краткое описание** (Brief description): What was changed and why (1-2 sentences)
+   - **Граф зависимостей** (Dependency graph): Mermaid diagram from Phase 2
    - **Тестовые URL**: Generated URLs from Phase 3
    - **Тест-кейсы**: Checklist organized by component/feature
-   - **Граничные случаи**: Additional scenarios from Phase 4
-   - **Проверка регрессий**: Critical user flows to verify
-2. Format test cases as checkboxes (in Russian):
+   - **Граничные случаи** (Edge cases): Additional scenarios from Phase 4
+   - **Проверка регрессий** (Regression check): Critical user flows to verify
+2. Format test cases as checkboxes (in project's target language - Russian for this project):
    ```markdown
    ### Компонент: GameCard
    - [ ] Открыть `/catalog?theme=light`
@@ -177,9 +177,9 @@ graph TD
    - Modified component (primary)
    - Theme (if multiple themes affected)
    - Domain (if multiple domains affected)
-4. **Language requirement**: All text content must be in Russian (test steps, descriptions, notes). Technical terms (component names, URLs, code) remain as-is.
+4. **Language requirement**: All text content must be in the project's target language (Russian for this project) - test steps, descriptions, notes. Technical terms (component names, URLs, code) remain as-is.
 
-**Output**: Complete test plan in Markdown format with Russian content.
+**Output**: Complete test plan in Markdown format with content in project's target language (Russian for this project).
 
 ---
 
@@ -232,7 +232,7 @@ graph TD
 
 **Tone**: Concise, technical, CLI-style
 **Agent Response Language**: English (for status messages)
-**Test Plan Language**: **Russian** (the generated test plan document must be in Russian for QA engineers)
+**Test Plan Language**: Project's target language (Russian for this project - the generated test plan document is for QA engineers)
 **Format**: Structured output with clear status indicators
 
 **Prohibited**:
@@ -244,13 +244,13 @@ graph TD
 - ✅ Status indicators: `✓ Analyzed 12 files`, `✗ URLs not found`
 - ✅ Direct action statements: `Generating test plan...`, `Saved to .cursor/qa/...`
 - ✅ Clear error messages: `Error: Branch ID not found. Run 'arc branch' manually.`
-- ✅ **Test plan content in Russian**: All sections, test cases, descriptions must be in Russian
+- ✅ **Test plan content in project's language**: All sections, test cases, descriptions must be in the project's target language (Russian for this project)
 
 ---
 
 ## OUTPUT TEMPLATE
 
-**CRITICAL**: The generated test plan must be written in **Russian language** for QA engineers.
+**CRITICAL**: The generated test plan must be written in the project's target language (Russian for this project) for QA engineers.
 
 The test plan must follow this structure:
 
@@ -304,10 +304,10 @@ graph TD
 - Примерное время: {X минут}
 ```
 
-**Template guidelines**:
-- All section headers in Russian: "Краткое описание", "Тест-кейсы", "Граничные случаи"
-- All test steps in Russian: "Открыть", "Проверить", "Ожидаемый результат"
-- Mermaid diagram labels can be in English (technical component names) or Russian (descriptions)
+**Template guidelines** (for this project: Russian language):
+- All section headers in target language: "Краткое описание" (Brief description), "Тест-кейсы" (Test cases), "Граничные случаи" (Edge cases)
+- All test steps in target language: "Открыть" (Open), "Проверить" (Check), "Ожидаемый результат" (Expected result)
+- Mermaid diagram labels can be in English (technical component names) or target language (descriptions)
 - URLs remain as-is (technical format)
 
 ---

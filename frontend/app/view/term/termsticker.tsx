@@ -5,10 +5,13 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { createBlock } from "@/store/global";
 import { getWebServerEndpoint } from "@/util/endpoints";
+import { createLogger } from "@/util/logger-factory";
 import { stringToBase64 } from "@/util/util";
 import clsx from "clsx";
 import * as React from "react";
 import "./term.scss";
+
+const log = createLogger("WAVE:View:Term:Sticker");
 
 type StickerType = {
     position: "absolute";

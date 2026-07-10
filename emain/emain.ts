@@ -1,12 +1,10 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { RpcApi } from "@/app/store/wshclientapi";
 import * as electron from "electron";
-import { focusedBuilderWindow, getAllBuilderWindows } from "emain/emain-builder";
-import { globalEvents } from "emain/emain-events";
 import { sprintf } from "sprintf-js";
 import * as services from "../frontend/app/store/services";
+import { RpcApi } from "../frontend/app/store/wshclientapi";
 import { initElectronWshrpc, shutdownWshrpc } from "../frontend/app/store/wshrpcutil-base";
 import { fireAndForget, sleep } from "../frontend/util/util";
 import { AuthKey, configureAuthKeyRequestInjection } from "./authkey";
@@ -26,6 +24,8 @@ import {
     setWasActive,
     setWasInFg,
 } from "./emain-activity";
+import { focusedBuilderWindow, getAllBuilderWindows } from "./emain-builder";
+import { globalEvents } from "./emain-events";
 import { initIpcHandlers } from "./emain-ipc";
 import { log } from "./emain-log";
 import { initMenuEventSubscriptions, makeAndSetAppMenu, makeDockTaskbar } from "./emain-menu";
@@ -63,7 +63,7 @@ let confirmQuit = true;
 const waveDataDir = getWaveDataDir();
 const waveConfigDir = getWaveConfigDir();
 
-const systemTheme = electron.nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+const systemTheme = electron.nativeTheme.shouldUseDarkColors ? "dark" : "light";
 electron.nativeTheme.themeSource = systemTheme;
 
 console.log = log;
@@ -259,7 +259,7 @@ electronApp.on("window-all-closed", () => {
     console.log("   - platform:", unamePlatform);
     console.log("   - waveWindows count:", getAllWaveWindows().length);
     console.log("   - builderWindows count:", getAllBuilderWindows().length);
-    
+
     if (getGlobalIsRelaunching()) {
         console.log("   ➡️  Skipping quit (relaunching)");
         return;
@@ -274,11 +274,11 @@ electronApp.on("window-all-closed", () => {
 });
 electronApp.on("before-quit", (e) => {
     console.log("🔴 [LIFECYCLE] before-quit event fired");
-    console.log("   📋 Stack trace:", new Error().stack?.split('\n').slice(2, 5).join('\n        '));
-    
+    console.log("   📋 Stack trace:", new Error().stack?.split("\n").slice(2, 5).join("\n        "));
+
     const allWindows = getAllWaveWindows();
     const allBuilders = getAllBuilderWindows();
-    
+
     console.log("   - confirmQuit:", confirmQuit);
     console.log("   - forceQuit:", getForceQuit());
     console.log("   - userConfirmedQuit:", getUserConfirmedQuit());
@@ -287,7 +287,7 @@ electronApp.on("before-quit", (e) => {
     console.log("   - builderWindows:", allBuilders.length);
     console.log("   - waveSrvDead:", getIsWaveSrvDead());
     console.log("   - WAVETERM_NOCONFIRMQUIT:", process.env.WAVETERM_NOCONFIRMQUIT);
-    
+
     if (
         confirmQuit &&
         !getForceQuit() &&
@@ -316,12 +316,12 @@ electronApp.on("before-quit", (e) => {
         electronApp.quit();
         return;
     }
-    
+
     console.log("   ➡️  Proceeding with quit (no confirmation needed)");
     setGlobalIsQuitting(true);
     console.log("   - Stopping updater");
     updater?.stop();
-    
+
     if (unamePlatform == "win32") {
         console.log("   - Win32: hiding windows and returning");
         const allWindows = getAllWaveWindows();
@@ -330,17 +330,17 @@ electronApp.on("before-quit", (e) => {
         }
         return;
     }
-    
+
     console.log("   - Killing wavesrv with SIGINT");
     getWaveSrvProc()?.kill("SIGINT");
     console.log("   - Shutting down wshrpc");
     shutdownWshrpc();
-    
+
     if (getForceQuit()) {
         console.log("   ➡️  ForceQuit is true, not preventing default");
         return;
     }
-    
+
     console.log("   ➡️  Preventing default quit, hiding windows");
     e.preventDefault();
     for (const window of allWindows) {
@@ -351,14 +351,14 @@ electronApp.on("before-quit", (e) => {
         console.log("   - Hiding builder window");
         builder.hide();
     }
-    
+
     if (getIsWaveSrvDead()) {
         console.log("   ⚠️  wavesrv is dead after SIGINT, quitting immediately");
         setForceQuit(true);
         electronApp.quit();
         return;
     }
-    
+
     console.log("   ⏳ Setting 3s timeout for wavesrv graceful shutdown");
     setTimeout(() => {
         console.log("   ⏰ 3s timeout reached!");
@@ -369,19 +369,19 @@ electronApp.on("before-quit", (e) => {
 });
 process.on("SIGINT", () => {
     console.log("🔴 [SIGNAL] Caught SIGINT, shutting down");
-    console.log("   - Stack:", new Error().stack?.split('\n').slice(2, 4).join('\n        '));
+    console.log("   - Stack:", new Error().stack?.split("\n").slice(2, 4).join("\n        "));
     setUserConfirmedQuit(true);
     electronApp.quit();
 });
 process.on("SIGHUP", () => {
     console.log("🔴 [SIGNAL] Caught SIGHUP, shutting down");
-    console.log("   - Stack:", new Error().stack?.split('\n').slice(2, 4).join('\n        '));
+    console.log("   - Stack:", new Error().stack?.split("\n").slice(2, 4).join("\n        "));
     setUserConfirmedQuit(true);
     electronApp.quit();
 });
 process.on("SIGTERM", () => {
     console.log("🔴 [SIGNAL] Caught SIGTERM, shutting down");
-    console.log("   - Stack:", new Error().stack?.split('\n').slice(2, 4).join('\n        '));
+    console.log("   - Stack:", new Error().stack?.split("\n").slice(2, 4).join("\n        "));
     setUserConfirmedQuit(true);
     electronApp.quit();
 });
@@ -391,7 +391,7 @@ process.on("uncaughtException", (error) => {
     console.log("   - Error type:", error?.constructor?.name);
     console.log("   - Error message:", error?.message);
     console.log("   - Already caught:", caughtException);
-    
+
     if (caughtException) {
         console.log("   ➡️  Exception already handled, ignoring");
         return;
@@ -418,10 +418,10 @@ let caughtRejection = false;
 process.on("unhandledRejection", (reason, promise) => {
     console.log("🔴 [REJECTION] unhandledRejection fired");
     console.log("   - Reason type:", reason?.constructor?.name);
-    console.log("   - Reason message:", reason?.message || reason);
+    console.log("   - Reason message:", reason instanceof Error ? reason.message : reason);
     console.log("   - Promise:", promise);
     console.log("   - Already caught:", caughtRejection);
-    
+
     if (caughtRejection) {
         console.log("   ➡️  Rejection already handled, ignoring");
         return;
@@ -430,7 +430,7 @@ process.on("unhandledRejection", (reason, promise) => {
     caughtRejection = true;
     console.log("   ➡️  FATAL: Shutting down due to unhandled rejection");
     console.log("Unhandled Rejection:", reason);
-    if (reason?.stack) {
+    if (reason instanceof Error && reason.stack) {
         console.log("Stack Trace:", reason.stack);
     }
     setUserConfirmedQuit(true);
@@ -453,20 +453,20 @@ globalEvents.on("windows-updated", () => {
 
 async function appMain() {
     console.log("🚀 [INIT] appMain() started");
-    
+
     // Set disableHardwareAcceleration as early as possible, if required.
     const launchSettings = getLaunchSettings();
     if (launchSettings?.["window:disablehardwareacceleration"]) {
         console.log("   📋 Step 1: disabling hardware acceleration, per launch settings");
         electronApp.disableHardwareAcceleration();
     }
-    
+
     // Enable Chrome DevTools Protocol for external debugging and MCP integration
     if (isDev) {
         electronApp.commandLine.appendSwitch("remote-debugging-port", "9222");
         console.log("🔧 CDP enabled on http://localhost:9222 (dev-only)");
     }
-    
+
     const startTs = Date.now();
     console.log("   📋 Step 2: Checking test mode");
     // Use isolated userData for integration tests to avoid single-instance conflict
@@ -476,7 +476,7 @@ async function appMain() {
         const { join } = await import("path");
         electronApp.setPath("userData", join(tmpdir(), `waveterm-test-${Date.now()}`));
     }
-    
+
     console.log("   📋 Step 3: Requesting single-instance lock");
     const instanceLock = electronApp.requestSingleInstanceLock();
     if (!instanceLock) {
@@ -487,7 +487,7 @@ async function appMain() {
         return;
     }
     console.log("   ✅ Single-instance lock acquired");
-    
+
     console.log("   📋 Step 4: Starting wavesrv");
     try {
         await runWaveSrv(handleWSEvent);
@@ -496,14 +496,14 @@ async function appMain() {
         console.log("   ❌ Error running wavesrv:", e.toString());
         console.log(e.toString());
     }
-    
+
     console.log("   📋 Step 5: Waiting for wavesrv ready signal");
     const ready = await getWaveSrvReady();
     console.log("   ✅ wavesrv ready signal received", ready, Date.now() - startTs, "ms");
     console.log("   📋 Step 6: Waiting for Electron ready");
     await electronApp.whenReady();
     console.log("   ✅ Electron is ready");
-    
+
     console.log("   📋 Step 7: Configuring auth key and IPC");
     configureAuthKeyRequestInjection(electron.session.defaultSession);
     initIpcHandlers();
@@ -521,24 +521,24 @@ async function appMain() {
     } catch (e) {
         console.log("   ❌ error initializing wshrpc", e);
     }
-    
+
     console.log("   📋 Step 9: Getting full config");
     const fullConfig = await RpcApi.GetFullConfigCommand(ElectronWshClient);
     console.log("   ✅ Config received, keys:", Object.keys(fullConfig || {}).length);
-    
+
     checkIfRunningUnderARM64Translation(fullConfig);
     if (fullConfig?.settings?.["app:confirmquit"] != null) {
         confirmQuit = fullConfig.settings["app:confirmquit"];
         console.log("   - confirmQuit setting:", confirmQuit);
     }
-    
+
     console.log("   📋 Step 10: Ensuring hot spare tab");
     ensureHotSpareTab(fullConfig);
-    
+
     console.log("   📋 Step 11: Relaunching browser windows");
     await relaunchBrowserWindows();
     console.log("   ✅ Browser windows relaunched");
-    
+
     console.log("   📋 Step 12: Starting timers");
     setTimeout(runActiveTimer, 5000); // start active timer, wait 5s just to be safe
     setTimeout(sendDisplaysTDataEvent, 5000);
@@ -546,11 +546,11 @@ async function appMain() {
     console.log("   📋 Step 13: Making app menu and dock/taskbar");
     makeAndSetAppMenu();
     makeDockTaskbar();
-    
+
     console.log("   📋 Step 14: Configuring auto-updater");
     await configureAutoUpdater();
     console.log("   ✅ Auto-updater configured");
-    
+
     console.log("   📋 Step 15: Finalizing");
     setGlobalIsStarting(false);
     if (fullConfig?.settings?.["window:maxtabcachesize"] != null) {

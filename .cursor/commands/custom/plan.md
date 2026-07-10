@@ -168,11 +168,11 @@ Update: Keep name/overview/branch/created. Update: updated, version (+1), confid
 
 **Notify**:
 ```
-✅ План {обновлён|создан}: {filename}
+✅ Plan {updated|created}: {filename}
 v{N}. {summary}
-{complexity}, {conf}%, {impact}, {risk}, {pending} задач
+{complexity}, {conf}%, {impact}, {risk}, {pending} tasks
 {If deviations} 🌹 Roses: {2} | 🌵 Thorns: {2}
-Задачи: {list}
+Tasks: {list}
 ---
 ▶️ `/custom/develop .cursor/plans/{filename}`
 ```
@@ -200,7 +200,7 @@ Always start Phase 0. Launch async reflections: 0E (completed), 0D (deviations �
 **Architecture**: Type matches hooks, prerequisites ID'd, novel patterns flagged  
 **Design**: Figma verified  
 **File Changes**: Paths verified, Where/What/Why/Pattern complete  
-**Commits**: Logical groups, Russian past tense `[frontend]`  
+**Commits**: Logical groups, past tense in project's commit language (Russian `[frontend]` for this project)  
 **Reflection**: Read if exists, apply learnings  
 **Update**: Version +1, completed deleted, reflection linked, history added  
 

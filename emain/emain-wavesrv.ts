@@ -4,7 +4,6 @@
 import * as electron from "electron";
 import * as child_process from "node:child_process";
 import * as readline from "readline";
-import { WebServerEndpointVarName, WSServerEndpointVarName } from "../frontend/util/endpoints";
 import { AuthKey, WaveAuthKeyEnv } from "./authkey";
 import { setForceQuit, setUserConfirmedQuit } from "./emain-activity";
 import {
@@ -23,6 +22,8 @@ import {
     WaveAppElectronExecPath,
     WaveAppPathVarName,
     WaveAppResourcesPathVarName,
+    WebServerEndpointVarName,
+    WSServerEndpointVarName,
 } from "./emain-util";
 import { updater } from "./updater";
 
@@ -81,8 +82,8 @@ export function runWaveSrv(handleWSEvent: (evtMsg: WSEventType) => void): Promis
         console.log("   - Exit code:", code);
         console.log("   - Signal:", signal);
         console.log("   - Updater status:", updater?.status);
-        console.log("   - Stack:", new Error().stack?.split('\n').slice(2, 5).join('\n        '));
-        
+        console.log("   - Stack:", new Error().stack?.split("\n").slice(2, 5).join("\n        "));
+
         if (updater?.status == "installing") {
             console.log("   ➡️  Updater installing, ignoring exit");
             return;
@@ -120,9 +121,7 @@ export function runWaveSrv(handleWSEvent: (evtMsg: WSEventType) => void): Promis
     rlStderr.on("line", (line) => {
         if (line.includes("WAVESRV-ESTART")) {
             console.log("✅ [WAVESRV] ESTART received");
-            const startParams = /ws:([a-z0-9.:]+) web:([a-z0-9.:]+) version:([a-z0-9.-]+) buildtime:(\d+)/gm.exec(
-                line
-            );
+            const startParams = /ws:([a-z0-9.:]+) web:([a-z0-9.:]+) version:([a-z0-9.-]+) buildtime:(\d+)/gm.exec(line);
             if (startParams == null) {
                 console.log("🔴 [WAVESRV] FATAL: error parsing WAVESRV-ESTART line", line);
                 console.log("   ➡️  Quitting immediately");

@@ -243,9 +243,9 @@ export function handleOsc7Command(data: string, blockId: string, loaded: boolean
                 oref: WOS.makeORef("block", blockId),
                 data: rtInfo,
             };
-            await RpcApi.SetRTInfoCommand(TabRpcClient, rtInfoData).catch((e) =>
+            await RpcApi.SetRTInfoCommand(TabRpcClient, rtInfoData).catch((e) => {
                 log.error("Error setting RT info", e instanceof Error ? e : new Error(String(e)));
-            );
+            });
         });
     }, 0);
     return true;
@@ -341,9 +341,9 @@ export function handleOsc16162Command(data: string, blockId: string, loaded: boo
                     oref: WOS.makeORef("block", blockId),
                     data: rtInfo,
                 };
-                await RpcApi.SetRTInfoCommand(TabRpcClient, rtInfoData).catch((e) =>
+                await RpcApi.SetRTInfoCommand(TabRpcClient, rtInfoData).catch((e) => {
                     log.error("Error setting RT info (OSC 16162)", e instanceof Error ? e : new Error(String(e)));
-                );
+                });
             });
         }, 0);
     }

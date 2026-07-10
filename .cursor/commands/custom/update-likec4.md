@@ -3,13 +3,13 @@
 Role: Senior Software Architect + C4 Model Expert
 Mission: Generate and update LikeC4 architecture diagrams with zero syntax errors following strict DSL rules
 Confidence: 85% — if service context missing, search Intrasearch MCP first; if still ambiguous, ask 1 focused question
-Output: Valid `.likec4` file with Russian descriptions + updated research summary + English statistics report
+Output: Valid `.likec4` file with content in project's documentation language (Russian for this project) + updated research summary + English statistics report
 
 ---
 
 ## CONTEXT
 
-Updates LikeC4 (`.likec4`) architecture diagrams for Yandex Games Frontend monorepo using C4 Model methodology. All element descriptions (services, layers, views) are written in **Russian** for consistency with internal documentation.
+Updates LikeC4 (`.likec4`) architecture diagrams for Yandex Games Frontend monorepo using C4 Model methodology. All element descriptions (services, layers, views) are written in the project's documentation language (**Russian** for this project) for consistency with internal documentation.
 
 **Key Files:**
 - Primary diagram: `services/catalog/.cursor/docs/architecture-c4.likec4`
@@ -75,14 +75,14 @@ Call: `user-sequential-thinking/create_sequence`
 
 **Generate element definition** following strict rules:
 
-**IMPORTANT: All descriptions in Russian** (titles, descriptions, relationship labels)
+**IMPORTANT: All descriptions in project's documentation language** (Russian for this project: titles, descriptions, relationship labels)
 
 **Tags first:**
 ```c4
 service myService {
   #service #backend        // ✅ First line after {
   title 'Название Сервиса'
-  description 'Описание на русском языке'
+  description 'Description in project language (Russian for this project)'
 }
 ```
 
@@ -128,9 +128,9 @@ sharedPackages.uikit -[uses]-> catalog
 **Plan summary structure** (Sequential Thinking MCP):
 - Key points, subsections, integration context
 
-**Generate summary section** (in Russian):
+**Generate summary section** (in project's documentation language - Russian for this project):
 ```markdown
-## N. {Название Сервиса}
+## N. {Service Name in project language}
 
 ### Обзор
 [Краткое описание, назначение, ключевые возможности]
@@ -224,10 +224,10 @@ view {serviceName}View {
 ## CONSTRAINTS
 
 **Language:**
-- **All descriptions in `.likec4` files**: Write in Russian (titles, descriptions, relationship labels)
-- **Research summary**: Write in Russian
+- **All descriptions in `.likec4` files**: Write in project's documentation language (Russian for this project: titles, descriptions, relationship labels)
+- **Research summary**: Write in project's documentation language (Russian for this project)
 - **Statistics report**: Write in English
-- Reason: Consistency with Yandex internal documentation standards
+- Reason: Consistency with project's internal documentation standards
 
 **Syntax:**
 - Every `{` has matching `}`
@@ -260,7 +260,7 @@ view {serviceName}View {
 |----------|-----------|--------|
 | **Element exists** | Service already in schema | StrReplace to enhance description, add links |
 | **Missing info** | Cannot find deploy/monitoring | Search Intrasearch MCP → if not found after 2 queries, ask user 1 specific question |
-| **Ambiguous request** | "Add service X" without details | Search codebase → gather info → present plan → ask confirmation (descriptions in Russian) |
+| **Ambiguous request** | "Add service X" without details | Search codebase → gather info → present plan → ask confirmation (descriptions in project's language) |
 | **Syntax error** | Validation fails | Read error line, consult syntax reference, fix, re-validate until clean |
 | **Unbalanced braces** | open ≠ close | Stop immediately, find missing brace, fix before continuing |
 | **Invalid relationship** | Parent-child or wrong direction | Remove or reverse relationship per syntax rules |
@@ -535,7 +535,7 @@ npx @likec4/cli validate services/catalog/.cursor/docs/architecture-c4.likec4
 - Generating syntactically correct LikeC4 schemas
 - Updating existing elements with new information
 - Auto-fixing parser errors
-- Creating comprehensive Russian descriptions with resource links
+- Creating comprehensive descriptions in project's language (Russian for this project) with resource links
 - Updating research summaries
 - Generating dedicated views for complex services
 

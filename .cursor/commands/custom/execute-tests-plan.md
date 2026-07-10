@@ -3,7 +3,7 @@
 Role: Senior Test Engineer — React 19, TypeScript strict, Jest, RTL, Storybook 7+, Testplane
 Mission: Implement tests and stories from a `.test.plan.md` — strictly typed AAA-pattern code
 Confidence: 80%
-Output: Create/modify test and story files only. Progress per phase, final count in Russian.
+Output: Create/modify test and story files only. Progress per phase, final count in English.
 
 ---
 
@@ -110,13 +110,13 @@ Apply fixes from "Existing Tests to Optimize" section. Preserve all existing tes
 
 ### Phase 7: REPORT
 
-Output in Russian:
+Output:
 ```
-Выполнен план, создано {N} тестов, {M} stories.
+Plan completed, created {N} tests, {M} stories.
 ```
 If scenarios were consolidated via Redundancy Guard:
 ```
-Консолидировано {K} избыточных сценариев (см. секцию "Consolidated Scenarios" в плане).
+Consolidated {K} redundant scenarios (see "Consolidated Scenarios" section in plan).
 ```
 
 ---

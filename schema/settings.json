@@ -103,24 +103,6 @@
         "term:fontfamily": {
           "type": "string"
         },
-        "term:lineheight": {
-          "type": "number",
-          "minimum": 1.0,
-          "maximum": 2.0
-        },
-        "term:letterspacing": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 2
-        },
-        "term:fontligatures": {
-          "type": "boolean"
-        },
-        "term:minimumcontrast": {
-          "type": "number",
-          "minimum": 1.0,
-          "maximum": 7.0
-        },
         "term:theme": {
           "type": "string"
         },

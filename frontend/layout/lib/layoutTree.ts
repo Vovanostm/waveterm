@@ -1,8 +1,8 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { lazy } from "@/util/util";
 import { createLogger } from "@/util/logger-factory";
+import { lazy } from "@/util/util";
 import {
     addChildAt,
     addIntermediateNode,
@@ -12,8 +12,6 @@ import {
     findParent,
     removeChild,
 } from "./layoutNode";
-
-const log = createLogger("WAVE:Layout:Tree");
 import {
     DefaultNodeSize,
     DropDirection,
@@ -31,6 +29,14 @@ import {
     LayoutTreeSwapNodeAction,
     MoveOperation,
 } from "./types";
+
+let _log: ReturnType<typeof createLogger> | undefined;
+const log = new Proxy({} as ReturnType<typeof createLogger>, {
+    get(_target, prop) {
+        if (!_log) _log = createLogger("WAVE:Layout:Tree");
+        return (_log as any)[prop];
+    },
+});
 
 import { newLayoutNode } from "./layoutNode";
 import { LayoutTreeReplaceNodeAction, LayoutTreeSplitHorizontalAction, LayoutTreeSplitVerticalAction } from "./types";
@@ -482,7 +488,9 @@ export function splitHorizontal(layoutState: LayoutTreeState, action: LayoutTree
         if (parent) {
             const index = parent.children.findIndex((child) => child.id === targetNodeId);
             if (index === -1) {
-                log.error("splitHorizontal (wrap): Target node not found in parent's children", undefined, { targetNodeId });
+                log.error("splitHorizontal (wrap): Target node not found in parent's children", undefined, {
+                    targetNodeId,
+                });
                 return;
             }
             parent.children[index] = groupNode;
@@ -523,7 +531,9 @@ export function splitVertical(layoutState: LayoutTreeState, action: LayoutTreeSp
         if (parent) {
             const index = parent.children.findIndex((child) => child.id === targetNodeId);
             if (index === -1) {
-                log.error("splitVertical (wrap): Target node not found in parent's children", undefined, { targetNodeId });
+                log.error("splitVertical (wrap): Target node not found in parent's children", undefined, {
+                    targetNodeId,
+                });
                 return;
             }
             parent.children[index] = groupNode;

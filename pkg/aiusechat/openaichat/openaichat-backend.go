@@ -65,16 +65,25 @@ func RunChatStep(
 	if err != nil {
 		return nil, nil, nil, err
 	}
+	
+	log.Printf("[AI:Verbose] Sending HTTP request to %s", chatOpts.Config.Endpoint)
 	resp, err := client.Do(req)
 	if err != nil {
+		log.Printf("[AI:Verbose] ❌ Request failed: %v", err)
 		return nil, nil, nil, fmt.Errorf("request failed: %w", err)
 	}
 	defer resp.Body.Close()
 
+	log.Printf("[AI:Verbose] ✅ Response status: %d %s", resp.StatusCode, resp.Status)
+	log.Printf("[AI:Verbose] Response headers: %v", resp.Header)
+
 	if resp.StatusCode != http.StatusOK {
 		bodyBytes, _ := io.ReadAll(resp.Body)
+		log.Printf("[AI:Verbose] ❌ Error response body: %s", string(bodyBytes))
 		return nil, nil, nil, fmt.Errorf("API returned status %d: %s", resp.StatusCode, string(bodyBytes))
 	}
+	
+	log.Printf("[AI:Verbose] ✅ Starting to process response stream...")
 
 	// Setup SSE if this is a new request (not a continuation)
 	if cont == nil {
@@ -86,8 +95,17 @@ func RunChatStep(
 	// Stream processing
 	stopReason, assistantMsg, err := processChatStream(ctx, resp.Body, sseHandler, chatOpts, cont)
 	if err != nil {
+		log.Printf("[AI:Verbose] ❌ Stream processing error: %v", err)
 		return nil, nil, nil, err
 	}
+
+	log.Printf("[AI:Verbose] ✅ Stream processing complete")
+	log.Printf("[AI:Verbose] Stop reason: %+v", stopReason)
+	if assistantMsg != nil {
+		msgJSON, _ := json.MarshalIndent(assistantMsg, "", "  ")
+		log.Printf("[AI:Verbose] Assistant message:\n%s", string(msgJSON))
+	}
+	log.Printf("[AI:Verbose] ========== END OF LLM PROVIDER INTERACTION ==========")
 
 	return stopReason, []*StoredChatMessage{assistantMsg}, nil, nil
 }

@@ -4,6 +4,7 @@
 import { Markdown } from "@/app/element/markdown";
 import { VDomModel } from "@/app/view/vdom/vdom-model";
 import { adaptFromReactOrNativeKeyEvent, checkKeyPressed } from "@/util/keyutil";
+import { createLogger } from "@/util/logger-factory";
 import clsx from "clsx";
 import debug from "debug";
 import * as jotai from "jotai";
@@ -15,6 +16,8 @@ import {
     validateAndWrapCss,
     validateAndWrapReactStyle,
 } from "@/app/view/vdom/vdom-utils";
+
+const log = createLogger("WAVE:View:VDom");
 
 const TextTag = "#text";
 const FragmentTag = "#fragment";

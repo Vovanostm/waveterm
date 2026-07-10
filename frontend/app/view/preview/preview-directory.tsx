@@ -6,6 +6,7 @@ import { atoms, getApi, globalStore } from "@/app/store/global";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { checkKeyPressed, isCharacterKeyEvent } from "@/util/keyutil";
+import { createLogger } from "@/util/logger-factory";
 import { PLATFORM, PlatformMacOS } from "@/util/platformutil";
 import { addOpenMenuItems } from "@/util/previewutil";
 import { fireAndForget } from "@/util/util";
@@ -43,6 +44,8 @@ import {
     overwriteError,
 } from "./preview-directory-utils";
 import { type PreviewModel } from "./preview-model";
+
+const log = createLogger("WAVE:View:Preview:Directory");
 
 const PageJumpSize = 20;
 
@@ -493,15 +496,10 @@ type TableRowProps = {
     handleFileContextMenu: (e: any, finfo: FileInfo) => Promise<void>;
 };
 
-const TableRow = React.forwardRef(function TableRow({
-    model,
-    row,
-    focusIndex,
-    setFocusIndex,
-    setSearch,
-    idx,
-    handleFileContextMenu,
-}: TableRowProps, ref: React.Ref<HTMLDivElement>) {
+const TableRow = React.forwardRef(function TableRow(
+    { model, row, focusIndex, setFocusIndex, setSearch, idx, handleFileContextMenu }: TableRowProps,
+    ref: React.Ref<HTMLDivElement>
+) {
     const dirPath = useAtomValue(model.statFilePath);
     const connection = useAtomValue(model.connection);
 
@@ -522,7 +520,7 @@ const TableRow = React.forwardRef(function TableRow({
 
     const dragRef = useCallback(
         (node: HTMLDivElement | null) => {
-            if (typeof ref === 'function') {
+            if (typeof ref === "function") {
                 ref(node);
             } else if (ref) {
                 (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;

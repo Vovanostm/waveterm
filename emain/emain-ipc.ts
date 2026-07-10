@@ -9,7 +9,6 @@ import * as path from "path";
 import { PNG } from "pngjs";
 import { Readable } from "stream";
 import { RpcApi } from "../frontend/app/store/wshclientapi";
-import { getWebServerEndpoint } from "../frontend/util/endpoints";
 import * as keyutil from "../frontend/util/keyutil";
 import { fireAndForget, parseDataUrl } from "../frontend/util/util";
 import {
@@ -18,13 +17,13 @@ import {
     incrementTermCommandsRun,
     incrementTermCommandsWsl,
 } from "./emain-activity";
+import { handleAIControlCommand } from "./emain-ai-control";
 import { createBuilderWindow, getAllBuilderWindows, getBuilderWindowByWebContentsId } from "./emain-builder";
 import { log } from "./emain-log";
 import { callWithOriginalXdgCurrentDesktopAsync, unamePlatform } from "./emain-platform";
-import { captureAndStoreScreenshot, listScreenshots, getScreenshotPath } from "./emain-screenshot";
-import { handleAIControlCommand } from "./emain-ai-control";
+import { captureAndStoreScreenshot, getScreenshotPath, listScreenshots } from "./emain-screenshot";
 import { getWaveTabViewByWebContentsId } from "./emain-tabview";
-import { handleCtrlShiftState } from "./emain-util";
+import { getWebServerEndpoint, handleCtrlShiftState } from "./emain-util";
 import { getWaveVersion } from "./emain-wavesrv";
 import { createNewWaveWindow, focusedWaveWindow, getWaveWindowByWebContentsId } from "./emain-window";
 import { ElectronWshClient } from "./emain-wsh";
@@ -202,7 +201,7 @@ export function initIpcHandlers() {
         }
     });
 
-    electron.ipcMain.on("set-native-theme", (event, theme: 'light' | 'dark') => {
+    electron.ipcMain.on("set-native-theme", (event, theme: "light" | "dark") => {
         electron.nativeTheme.themeSource = theme;
     });
 
@@ -252,33 +251,36 @@ export function initIpcHandlers() {
         event.returnValue = retVal;
     });
 
-    electron.ipcMain.handle("capture-screenshot", async (event, options?: { rect?: electron.Rectangle; saveToDisk?: boolean; context?: string }) => {
-        const tabView = getWaveTabViewByWebContentsId(event.sender.id);
-        if (!tabView) {
-            throw new Error("No tab view found for the given webContents id");
-        }
-        
-        // Enhanced: support saving to disk with metadata
-        if (options?.saveToDisk) {
-            const result = await captureAndStoreScreenshot(tabView.webContents, {
-                rect: options.rect,
-                context: options.context,
-                source: "manual",
-            });
-            
-            if (!result.success) {
-                throw new Error(result.error || "Screenshot capture failed");
+    electron.ipcMain.handle(
+        "capture-screenshot",
+        async (event, options?: { rect?: electron.Rectangle; saveToDisk?: boolean; context?: string }) => {
+            const tabView = getWaveTabViewByWebContentsId(event.sender.id);
+            if (!tabView) {
+                throw new Error("No tab view found for the given webContents id");
             }
-            
-            return { filepath: result.filepath };
+
+            // Enhanced: support saving to disk with metadata
+            if (options?.saveToDisk) {
+                const result = await captureAndStoreScreenshot(tabView.webContents, {
+                    rect: options.rect,
+                    context: options.context,
+                    source: "manual",
+                });
+
+                if (!result.success) {
+                    throw new Error(result.error || "Screenshot capture failed");
+                }
+
+                return { filepath: result.filepath };
+            }
+
+            // Backward compatibility: return base64 data URL
+            const rect = typeof options === "object" ? options.rect : options; // Support old API
+            const image = await tabView.webContents.capturePage(rect);
+            const base64String = image.toPNG().toString("base64");
+            return `data:image/png;base64,${base64String}`;
         }
-        
-        // Backward compatibility: return base64 data URL
-        const rect = typeof options === "object" ? options.rect : options; // Support old API
-        const image = await tabView.webContents.capturePage(rect);
-        const base64String = image.toPNG().toString("base64");
-        return `data:image/png;base64,${base64String}`;
-    });
+    );
 
     // List all screenshots
     electron.ipcMain.handle("list-screenshots", async () => {
@@ -301,7 +303,7 @@ export function initIpcHandlers() {
                 timestamp: Date.now(),
             };
         }
-        
+
         return await handleAIControlCommand(tabView.webContents, command);
     });
 

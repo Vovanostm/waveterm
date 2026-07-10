@@ -10,6 +10,7 @@ import { TabContent } from "@/app/tab/tabcontent";
 import { Widgets } from "@/app/workspace/widgets";
 import { WorkspaceLayoutModel } from "@/app/workspace/workspace-layout-model";
 import { atoms, getApi } from "@/store/global";
+import { createLogger } from "@/util/logger-factory";
 import { useAtomValue } from "jotai";
 import { memo, useEffect, useRef } from "react";
 import {
@@ -19,6 +20,8 @@ import {
     PanelGroup,
     PanelResizeHandle,
 } from "react-resizable-panels";
+
+const log = createLogger("WAVE:Workspace:Workspace");
 
 const WorkspaceElem = memo(() => {
     log.debug("Workspace component rendering");

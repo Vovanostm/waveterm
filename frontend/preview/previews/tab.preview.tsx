@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { TabV } from "@/app/tab/tab";
+import { createLogger } from "@/util/logger-factory";
 import { useEffect, useRef, useState } from "react";
+
+const log = createLogger("WAVE:Preview:TabPreview");
 
 const TAB_WIDTH = 130;
 const TAB_HEIGHT = 26;
@@ -24,9 +27,7 @@ export function TabPreview() {
     const [tabNames, setTabNames] = useState<Record<string, string>>(
         Object.fromEntries(tabDefs.map((t) => [t.tabId, t.tabName]))
     );
-    const [activeTabId, setActiveTabId] = useState<string>(
-        tabDefs.find((t) => t.active)?.tabId ?? tabDefs[0].tabId
-    );
+    const [activeTabId, setActiveTabId] = useState<string>(tabDefs.find((t) => t.active)?.tabId ?? tabDefs[0].tabId);
     const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     // The real tabbar imperatively sets opacity: 1 and transform after calculating
@@ -48,28 +49,28 @@ export function TabPreview() {
                 const isActive = tab.tabId === activeTabId;
                 const isBeforeActive = index === activeIndex - 1;
                 return (
-                <TabV
-                    key={tab.tabId}
-                    ref={(el) => {
-                        tabRefs.current[tab.tabId] = el;
-                    }}
-                    tabId={tab.tabId}
-                    tabName={tabNames[tab.tabId]}
-                    active={isActive}
-                    isBeforeActive={isBeforeActive}
-                    isDragging={false}
-                    tabWidth={TAB_WIDTH}
-                    isNew={false}
-                    indicator={null}
-                    onClick={() => setActiveTabId(tab.tabId)}
-                    onClose={() => console.log("close", tab.tabId)}
-                    onDragStart={() => {}}
-                    onContextMenu={() => {}}
-                    onRename={(newName) => {
-                        log.debug("rename", { tabId: tab.tabId, newName });
-                        setTabNames((prev) => ({ ...prev, [tab.tabId]: newName }));
-                    }}
-                />
+                    <TabV
+                        key={tab.tabId}
+                        ref={(el) => {
+                            tabRefs.current[tab.tabId] = el;
+                        }}
+                        tabId={tab.tabId}
+                        tabName={tabNames[tab.tabId]}
+                        active={isActive}
+                        isBeforeActive={isBeforeActive}
+                        isDragging={false}
+                        tabWidth={TAB_WIDTH}
+                        isNew={false}
+                        indicator={null}
+                        onClick={() => setActiveTabId(tab.tabId)}
+                        onClose={() => console.log("close", tab.tabId)}
+                        onDragStart={() => {}}
+                        onContextMenu={() => {}}
+                        onRename={(newName) => {
+                            log.debug("rename", { tabId: tab.tabId, newName });
+                            setTabNames((prev) => ({ ...prev, [tab.tabId]: newName }));
+                        }}
+                    />
                 );
             })}
         </div>

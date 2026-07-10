@@ -1,11 +1,15 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0s
 
+import { createLogger } from "@/util/logger-factory";
 import base64 from "base64-js";
 import clsx, { type ClassValue } from "clsx";
 import { Atom, atom, Getter, SetStateAction, Setter, useAtomValue } from "jotai";
 import { twMerge } from "tailwind-merge";
 import { debounce, throttle } from "throttle-debounce";
+
+const log = createLogger("WAVE:Util");
+
 const prevValueCache = new WeakMap<any, any>(); // stores a previous value for a deep equal comparison (used with the deepCompareReturnPrev function)
 
 function isBlank(str: string): boolean {
@@ -247,7 +251,7 @@ function useAtomValueSafe<T>(atom: Atom<T> | Atom<Promise<T>>): T {
  * @param callback The function to lazily run.
  * @returns The result of the function.
  */
-const lazy = <T extends (...args: any[]) => any>(callback: T) => {
+export function lazy<T extends (...args: any[]) => any>(callback: T): (...args: Parameters<T>) => ReturnType<T> {
     let res: ReturnType<T>;
     let processed = false;
     return (...args: Parameters<T>): ReturnType<T> => {
@@ -256,7 +260,7 @@ const lazy = <T extends (...args: any[]) => any>(callback: T) => {
         processed = true;
         return res;
     };
-};
+}
 
 /**
  * Generates an external link by appending the given URL to the "https://extern?" endpoint.
@@ -516,13 +520,7 @@ async function retryWithBackoff<T>(
         onRetry?: (attempt: number, error: any) => void;
     } = {}
 ): Promise<T> {
-    const {
-        maxAttempts = 5,
-        initialDelay = 500,
-        maxDelay = 5000,
-        backoffFactor = 2,
-        onRetry,
-    } = options;
+    const { maxAttempts = 5, initialDelay = 500, maxDelay = 5000, backoffFactor = 2, onRetry } = options;
 
     let lastError: any;
 
@@ -533,12 +531,9 @@ async function retryWithBackoff<T>(
         } catch (error) {
             lastError = error;
             if (attempt < maxAttempts) {
-                const delay = Math.min(
-                    initialDelay * Math.pow(backoffFactor, attempt - 1),
-                    maxDelay
-                );
+                const delay = Math.min(initialDelay * Math.pow(backoffFactor, attempt - 1), maxDelay);
                 onRetry?.(attempt, error);
-                await new Promise(resolve => setTimeout(resolve, delay));
+                await new Promise((resolve) => setTimeout(resolve, delay));
             }
         }
     }
@@ -569,7 +564,6 @@ export {
     isWslConnName,
     jotaiLoadableValue,
     jsonDeepEqual,
-    lazy,
     makeConnRoute,
     makeExternLink,
     makeIconClass,

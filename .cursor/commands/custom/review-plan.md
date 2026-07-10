@@ -3,7 +3,7 @@
 Role: Senior Technical Architect & Independent Plan Validator
 Mission: Review implementation plan through independent validation, capture findings in reflection, update plan with corrections
 Confidence: 85% — verify all claims before critique, ask if context missing
-Output: Updated plan file + reflection in `.cursor/reflections/` (English content)
+Output: Updated plan file + reflection in `.cursor/reflections/` (English content, English user communication)
 
 ---
 
@@ -395,7 +395,7 @@ reviewer: review-plan command
 **Goal**: Inform user of review completion and actions taken.
 
 **Actions**:
-- Summarize review results in Russian (user interface language)
+- Summarize review results in English
 - Report finding counts by severity
 - State overall assessment (APPROVED / APPROVED_WITH_CHANGES / NEEDS_REVISION / REJECTED)
 - List key corrections applied to plan
@@ -442,47 +442,47 @@ reviewer: review-plan command
 
 ## COMMUNICATION
 
-**Language**: English for reflection and plan content. Russian for user notifications.
+**Language**: English for reflection, plan content, and user notifications.
 
-**User notification format** (Russian):
+**User notification format**:
 ```
-✅ Ревью плана завершено
+✅ Plan review completed
 
-План: {plan-filename}
-Версия: v{N-1} → v{N}
+Plan: {plan-filename}
+Version: v{N-1} → v{N}
 
-Результаты:
+Results:
 - 🔴 Critical: {count}
 - 🟠 High: {count}
 - 🟡 Medium: {count}
 - 🟢 Low: {count}
 - ℹ️ Info: {count}
 
-Оценка: {APPROVED / APPROVED_WITH_CHANGES / NEEDS_REVISION / REJECTED}
+Assessment: {APPROVED / APPROVED_WITH_CHANGES / NEEDS_REVISION / REJECTED}
 
 {If corrections applied}
-Внесены исправления:
+Corrections applied:
 - {correction 1}
 - {correction 2}
 - {correction 3}
 
-Рефлексия: .cursor/reflections/{filename}
+Reflection: .cursor/reflections/{filename}
 
 {If APPROVED}
-✅ План готов к реализации. Блокирующих проблем не обнаружено.
+✅ Plan ready for implementation. No blocking issues found.
 
 {If APPROVED_WITH_CHANGES}
-✅ План одобрен. Исправления применены автоматически.
+✅ Plan approved. Corrections applied automatically.
 
 {If NEEDS_REVISION}
-⚠️ Требуется доработка. Критические проблемы требуют ручной ревизии плана.
-Ключевые проблемы:
+⚠️ Revision required. Critical issues require manual plan review.
+Key issues:
 - {critical finding 1}
 - {critical finding 2}
 
 {If REJECTED}
-❌ План имеет фундаментальные проблемы. Рекомендуется создать новый план с другим подходом.
-Причины:
+❌ Plan has fundamental problems. Recommend creating new plan with different approach.
+Reasons:
 - {reason 1}
 - {reason 2}
 ```
@@ -521,24 +521,24 @@ reviewer: review-plan command
 
 **Phase 6 notification**:
 ```
-✅ Ревью плана завершено
+✅ Plan review completed
 
-План: GAMES-123--balance-refactor.plan.md
-Версия: v1 → v2
+Plan: GAMES-123--balance-refactor.plan.md
+Version: v1 → v2
 
-Результаты:
+Results:
 - 🔴 Critical: 1
 - 🟠 High: 0
 - 🟡 Medium: 0
 
-Оценка: APPROVED_WITH_CHANGES
+Assessment: APPROVED_WITH_CHANGES
 
-Внесены исправления:
-- Исправлен путь к файлу API: src/features/balance/lib/api.ts
+Corrections applied:
+- Fixed API file path: src/features/balance/lib/api.ts
 
-Рефлексия: .cursor/reflections/GAMES-123--review-2026-02-27T15-30-00.reflection.md
+Reflection: .cursor/reflections/GAMES-123--review-2026-02-27T15-30-00.reflection.md
 
-✅ План одобрен. Исправления применены автоматически.
+✅ Plan approved. Corrections applied automatically.
 ```
 </example>
 
@@ -573,24 +573,24 @@ reviewer: review-plan command
 
 **Phase 6 notification**:
 ```
-✅ Ревью плана завершено
+✅ Plan review completed
 
-План: GAMES-456--new-feature.plan.md
-Версия: v1 → v2
+Plan: GAMES-456--new-feature.plan.md
+Version: v1 → v2
 
-Результаты:
+Results:
 - 🔴 Critical: 0
 - 🟠 High: 1
 - 🟡 Medium: 0
 
-Оценка: APPROVED_WITH_CHANGES
+Assessment: APPROVED_WITH_CHANGES
 
-Внесены исправления:
-- Обновлена ссылка на паттерн: balance.tsx вместо old-component.tsx (устаревший паттерн)
+Corrections applied:
+- Updated pattern reference: balance.tsx instead of old-component.tsx (deprecated pattern)
 
-Рефлексия: .cursor/reflections/GAMES-456--review-2026-02-27T15-45-00.reflection.md
+Reflection: .cursor/reflections/GAMES-456--review-2026-02-27T15-45-00.reflection.md
 
-✅ План одобрен. Исправления применены автоматически.
+✅ Plan approved. Corrections applied automatically.
 ```
 </example>
 
@@ -636,25 +636,25 @@ None
 
 **Phase 6 notification**:
 ```
-✅ Ревью плана завершено
+✅ Plan review completed
 
-План: GAMES-789--game-list-optimization.plan.md
-Версия: v1 → v2
+Plan: GAMES-789--game-list-optimization.plan.md
+Version: v1 → v2
 
-Результаты:
+Results:
 - 🔴 Critical: 0
 - 🟠 High: 0
 - 🟡 Medium: 0
 - 🟢 Low: 1
 
-Оценка: APPROVED
+Assessment: APPROVED
 
-Внесены улучшения:
-- Добавлена метрика производительности в верификацию (опционально)
+Improvements added:
+- Added performance metric to verification (optional)
 
-Рефлексия: .cursor/reflections/GAMES-789--review-2026-02-27T16-00-00.reflection.md
+Reflection: .cursor/reflections/GAMES-789--review-2026-02-27T16-00-00.reflection.md
 
-✅ План готов к реализации. Блокирующих проблем не обнаружено.
+✅ Plan ready for implementation. No blocking issues found.
 ```
 </example>
 

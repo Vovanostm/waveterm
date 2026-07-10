@@ -7,10 +7,13 @@ import { ContextMenuModel } from "@/app/store/contextmenu";
 import { modalsModel } from "@/app/store/modalmodel";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
-import { arrayToBase64 } from "@/util/util";
 import { atoms } from "@/store/global";
+import { createLogger } from "@/util/logger-factory";
+import { arrayToBase64 } from "@/util/util";
 import { useAtomValue } from "jotai";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+
+const log = createLogger("WAVE:Builder:FilesTab");
 
 const MaxFileSize = 5 * 1024 * 1024; // 5MB
 const ReadOnlyFileNames = ["static/tw.css"];

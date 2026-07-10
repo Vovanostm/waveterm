@@ -1,11 +1,11 @@
 // Copyright 2025, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { WindowService } from "@/app/store/services";
-import { RpcResponseHelper, WshClient } from "@/app/store/wshclient";
-import { RpcApi } from "@/app/store/wshclientapi";
 import { Notification, net, safeStorage, shell } from "electron";
 import { getResolvedUpdateChannel } from "emain/updater";
+import { WindowService } from "../frontend/app/store/services";
+import { RpcResponseHelper, WshClient } from "../frontend/app/store/wshclient";
+import { RpcApi } from "../frontend/app/store/wshclientapi";
 import { unamePlatform } from "./emain-platform";
 import { getWebContentsByBlockId, webGetSelector } from "./emain-web";
 import { createBrowserWindow, getWaveWindowById, getWaveWindowByWorkspaceId } from "./emain-window";

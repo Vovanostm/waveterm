@@ -4,7 +4,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react-swc";
 import { defineConfig } from "electron-vite";
-import { resolve, dirname } from "path";
+import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 import svgr from "vite-plugin-svgr";
@@ -85,6 +85,7 @@ export default defineConfig({
                 input: {
                     index: "emain/emain.ts",
                 },
+                output: {},
             },
             outDir: "dist/main",
             externalizeDeps: false,
@@ -139,13 +140,17 @@ export default defineConfig({
                     manualChunks(id) {
                         const p = id.replace(/\\/g, "/");
                         if (p.includes("node_modules/monaco") || p.includes("node_modules/@monaco")) return "monaco";
-                        if (p.includes("node_modules/mermaid") || p.includes("node_modules/@mermaid")) return "mermaid";
                         if (p.includes("node_modules/katex") || p.includes("node_modules/@katex")) return "katex";
                         if (p.includes("node_modules/shiki") || p.includes("node_modules/@shiki")) {
                             return "shiki";
                         }
-                        if (p.includes("node_modules/cytoscape") || p.includes("node_modules/@cytoscape"))
-                            return "cytoscape";
+                        if (
+                            p.includes("node_modules/mermaid") ||
+                            p.includes("node_modules/@mermaid") ||
+                            p.includes("node_modules/cytoscape") ||
+                            p.includes("node_modules/@cytoscape")
+                        )
+                            return "mermaid";
                         return undefined;
                     },
                 },
@@ -154,18 +159,18 @@ export default defineConfig({
         optimizeDeps: {
             include: ["monaco-yaml/yaml.worker.js"],
         },
-            resolve: {
-                alias: {
-                    "@/app": resolve(__dirname, "./frontend/app"),
-                    "@/builder": resolve(__dirname, "./frontend/builder"),
-                    "@/util": resolve(__dirname, "./frontend/util"),
-                    "@/layout": resolve(__dirname, "./frontend/layout"),
-                    "@/store": resolve(__dirname, "./frontend/app/store"),
-                    "@/view": resolve(__dirname, "./frontend/app/view"),
-                    "@/element": resolve(__dirname, "./frontend/app/element"),
-                    "@/shadcn": resolve(__dirname, "./frontend/app/shadcn"),
-                },
+        resolve: {
+            alias: {
+                "@/app": resolve(__dirname, "./frontend/app"),
+                "@/builder": resolve(__dirname, "./frontend/builder"),
+                "@/util": resolve(__dirname, "./frontend/util"),
+                "@/layout": resolve(__dirname, "./frontend/layout"),
+                "@/store": resolve(__dirname, "./frontend/app/store"),
+                "@/view": resolve(__dirname, "./frontend/app/view"),
+                "@/element": resolve(__dirname, "./frontend/app/element"),
+                "@/shadcn": resolve(__dirname, "./frontend/app/shadcn"),
             },
+        },
         server: {
             open: false,
             watch: {

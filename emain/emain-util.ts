@@ -2,11 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import * as electron from "electron";
-import { getWebServerEndpoint } from "../frontend/util/endpoints";
 
 export const WaveAppPathVarName = "WAVETERM_APP_PATH";
 export const WaveAppResourcesPathVarName = "WAVETERM_RESOURCES_PATH";
 export const WaveAppElectronExecPath = "WAVETERM_ELECTRONEXECPATH";
+export const WebServerEndpointVarName = "WAVE_SERVER_WEB_ENDPOINT";
+export const WSServerEndpointVarName = "WAVE_SERVER_WS_ENDPOINT";
+
+export function getWebServerEndpoint(): string | null {
+    return `http://${process.env[WebServerEndpointVarName] || ""}` || null;
+}
+
+export function getWSServerEndpoint(): string | null {
+    return `ws://${process.env[WSServerEndpointVarName] || ""}` || null;
+}
 
 const MinZoomLevel = 0.4;
 const MaxZoomLevel = 2.6;

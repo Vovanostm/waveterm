@@ -79,25 +79,25 @@ Agent will ask for context (branch, deviations, source files).
 7. **Corrective Guidance**: Future actions, doc updates, code patterns (3-5 each)
 8. **Action Items**: Immediate + follow-up tasks
 
-## Notification (Russian)
+## Notification (English)
 
 ```
-📝 Рефлексия создана: .cursor/reflections/{filename}
+📝 Reflection created: .cursor/reflections/{filename}
 
-**Контекст**: {source} | Ветка: {branch} | Серьёзность: {severity}
+**Context**: {source} | Branch: {branch} | Severity: {severity}
 
-**Диагностика (RBT)**:
+**Diagnosis (RBT)**:
 🌹 Roses: {rose 1}, {rose 2}
 🌱 Buds: {bud 1}, {bud 2}
 🌵 Thorns: {thorn 1}, {thorn 2}
 
-**Первопричина**: {category} — {description}
-**Каскад**: {error_1} → {error_2} → {final_symptom}
+**Root cause**: {category} — {description}
+**Cascade**: {error_1} → {error_2} → {final_symptom}
 
-**Action items**: {count} задач
-**Уверенность анализа**: {X}%
+**Action items**: {count} tasks
+**Analysis confidence**: {X}%
 
-Полный отчёт: {filepath}
+Full report: {filepath}
 ```
 
 ## Frameworks

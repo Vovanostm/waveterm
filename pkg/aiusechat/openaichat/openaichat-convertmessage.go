@@ -126,13 +126,28 @@ func buildChatHTTPRequest(ctx context.Context, messages []ChatRequestMessage, ch
 		}
 	}
 
-	if wavebase.IsDevMode() {
-		log.Printf("openaichat: model %s, messages: %d, tools: %d\n", opts.Model, len(messages), len(allTools))
-	}
-
 	buf, err := json.Marshal(reqBody)
 	if err != nil {
 		return nil, err
+	}
+
+	if wavebase.IsDevMode() {
+		log.Printf("[AI:Verbose] ========== OUTGOING REQUEST TO LLM PROVIDER ==========")
+		log.Printf("[AI:Verbose] Endpoint: %s", opts.Endpoint)
+		log.Printf("[AI:Verbose] Model: %s", opts.Model)
+		log.Printf("[AI:Verbose] Provider: %s", opts.Provider)
+		log.Printf("[AI:Verbose] Messages count: %d", len(finalMessages))
+		log.Printf("[AI:Verbose] Tools count: %d", len(allTools))
+		log.Printf("[AI:Verbose] Max tokens: %d", maxTokens)
+		
+		// Pretty print request body
+		var prettyJSON bytes.Buffer
+		if err := json.Indent(&prettyJSON, buf, "", "  "); err == nil {
+			log.Printf("[AI:Verbose] Request body:\n%s", prettyJSON.String())
+		} else {
+			log.Printf("[AI:Verbose] Request body (raw): %s", string(buf))
+		}
+		log.Printf("[AI:Verbose] ===================================================")
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, opts.Endpoint, bytes.NewReader(buf))

@@ -206,7 +206,7 @@ Commit boundaries from plan's `## Commits`. Execute all todos in group, then com
 1. Read `## Commits` section
 2. Implement todos in current group
 3. Run quality gates
-4. `arc add -u && arc commit -m "[frontend] {Russian past tense outcome}" --no-verify`
+4. `arc add -u && arc commit -m "[frontend] {Past tense outcome in project's commit language}" --no-verify`
 5. Next group
 
 **No Commits section**: Group by logic — S = 1 commit, M+ = types/mappers → components/styles → mocks
